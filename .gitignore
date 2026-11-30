@@ -40,3 +40,4 @@ youtube-discourse-sync.skill
 # Migration plan (superseded by repo docs)
 MIGRATION-PLAN.md
 PROJECT.md
+.pip_packages/
