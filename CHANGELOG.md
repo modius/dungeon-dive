@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-30 — Priority drop: imported 1 video (One Last Fight)
+
+- Pre-flight: synced the nightly refresh from `origin/main`. The transcript guard reported **0/15** across zero runs. Configuration passed. Both integrity checks found zero errors and reported that dashboard stats could not be parsed.
+- The channel scan found one new upload, `zHZPukUkWNs`, *One Last Fight - An Interesting Hybrid*. The transcript fetched successfully and the 204-word summary passed validation.
+- Published [topic 2375](https://dungeondive.quest/t/2375), backdated to **2026-11-29T17:00:13Z**. Rate manifest: `archive/posts/post_results_20261130_021945.json`.
+- Posted the Keeper alert [The Appointment at the End](https://dungeondive.quest/t/dungeon-dive-video-archive-update/1170/186), linking the archive reviews of *Escape the Dark Castle* (1846) and *Escape the Dark Sector* (1848).
+- Rebuilt the archive dashboards and validated all four pages. Archive: **1,078 transcripts and 1,078 posts**, with zero videos pending and an empty planned queue.
+
 ## 2026-11-26 — Priority drop: imported 1 video (Tomb Raider: The Crypt of Chronos revisited)
 
 - Pre-flight: `git pull origin main` already up to date. No tracked changes or queued slates. Rate guard at 21:38 UTC on 2026-11-25 reported **0/15** across zero runs, with no recent multi-video burst. Configuration passed. Both integrity checks found zero errors and warned that dashboard stats could not be parsed.

@@ -1,7 +1,17 @@
 {
   "channel_id": "UCKW6yMwL_aEu83g6DdjVfxw",
-  "last_fetched": "2026-11-25T21:38:43.904331+00:00",
+  "last_fetched": "2026-11-30T02:19:12.393744+00:00",
   "videos": [
+    {
+      "video_id": "zHZPukUkWNs",
+      "title": "One Last Fight - An Interesting Hybrid",
+      "description": "Join the Dungeon Dive Patreon - Thanks for the support!  \nhttps://www.patreon.com/thedungeondive    \n\nDungeon Dive Quest - The Dungeon Dive Forum\nhttps://dungeondive.quest/  \n\nGet your Dungeon Dive T-Shirts!  \nhttps://www.teepublic.com/user/the-dungeon-dive",
+      "published_at": "2026-11-29T17:00:13Z",
+      "thumbnail_url": "https://i.ytimg.com/vi/zHZPukUkWNs/hqdefault.jpg",
+      "status": "imported",
+      "discourse_topic_id": 2375,
+      "imported_at": "2026-11-30T02:19:45.655722Z"
+    },
     {
       "video_id": "WlQ0dZTiUNo",
       "title": "Was I Wrong About Tomb Raider: The Crypt of Chronos?",
