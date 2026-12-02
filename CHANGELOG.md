@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03 — Priority drop: imported 1 video (Queen's Domain spoiler-free review)
+
+- Pre-flight: synced the nightly refresh from `origin/main`. The transcript guard reported **0/15** across zero runs. Configuration passed. Both integrity checks found zero errors and reported that dashboard stats could not be parsed.
+- The channel scan found one new upload, `nAq5w1Qi2G8`, *Queen's Domain - My Video Game of the Year (Spoiler Free Review)*. The transcript fetched successfully and the 203-word spoiler-free summary passed validation.
+- Published [topic 2387](https://dungeondive.quest/t/2387), backdated to **2026-12-02T17:00:23Z**. Rate manifest: `archive/posts/post_results_20261202_230609.json`.
+- Posted the Keeper alert [A Chart of the Queen's Domain](https://dungeondive.quest/t/dungeon-dive-video-archive-update/1170/187), linking the earlier demo preview (1196).
+- Rebuilt the archive dashboards and validated all four pages. Archive: **1,079 transcripts and 1,079 posts**, with zero videos pending and an empty planned queue.
+
 ## 2026-11-30 — Priority drop: imported 1 video (One Last Fight)
 
 - Pre-flight: synced the nightly refresh from `origin/main`. The transcript guard reported **0/15** across zero runs. Configuration passed. Both integrity checks found zero errors and reported that dashboard stats could not be parsed.
