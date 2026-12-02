@@ -41,3 +41,4 @@ youtube-discourse-sync.skill
 MIGRATION-PLAN.md
 PROJECT.md
 .pip_packages/
+.local_packages/
