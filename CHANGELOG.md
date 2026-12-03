@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 — Queue empty — no import or backfill work
+
+- Pre-flight: synced the nightly refresh from `origin/main`. Configuration passed. The transcript guard counted **1 of 15** from the Queen's Domain priority drop and reported **14 available**. The integrity check found zero errors and repeated the warning that dashboard stats could not be parsed.
+- The channel scan found **zero new uploads**. The index holds 1,092 videos, with 1,079 imported, 13 marked as having no transcript, and zero pending.
+- **Queue empty — run /plan-batch.** All 1,079 imported videos have archived transcripts. Recorded the refreshed index timestamp and integrity report.
+
 ## 2026-12-03 — Priority drop: imported 1 video (Queen's Domain spoiler-free review)
 
 - Pre-flight: synced the nightly refresh from `origin/main`. The transcript guard reported **0/15** across zero runs. Configuration passed. Both integrity checks found zero errors and reported that dashboard stats could not be parsed.
