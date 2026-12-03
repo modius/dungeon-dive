@@ -863,6 +863,7 @@
   "n5WXv528CII": {"subject": "Masterpieces of Fantasy Art", "franchise": "Masterpieces of Fantasy Art", "subject_type": "book", "format": "first-look", "lane": "books-screen", "theme": "fantasy", "solo": false, "series": "The Sword & Sorcery Saga", "part": null},
   "n93OGgP941o": {"subject": "Arcadia Tenebra", "franchise": "Arcadia Tenebra", "subject_type": "boardgame", "format": "review", "lane": "adventure-game", "theme": "fantasy", "solo": true, "series": null, "part": null},
   "n9XvIj6hOjc": {"subject": "One Breath Left", "franchise": "One Breath Left", "subject_type": "rpg", "format": "first-look", "lane": "solo-rpg", "theme": "sci-fi", "solo": true, "series": null, "part": null},
+  "nAq5w1Qi2G8": {"subject": "Queen's Domain", "franchise": "Queen's Domain", "subject_type": "videogame", "format": "review", "lane": "videogame", "theme": "fantasy", "solo": false, "series": null, "part": null},
   "nDLFzy9hIow": {"subject": "The Elric Saga", "franchise": "The Elric Saga", "subject_type": "book", "format": "review", "lane": "books-screen", "theme": "fantasy", "solo": false, "series": "The Sword & Sorcery Saga", "part": null},
   "nF0VXXPcAh4": {"subject": "Dungeon Degenerates", "franchise": "Dungeon Degenerates", "subject_type": "boardgame", "format": "first-look", "lane": "adventure-game", "theme": "fantasy", "solo": false, "series": null, "part": null},
   "nMQCA_C9zoQ": {"subject": null, "franchise": null, "subject_type": "multi", "format": "top-list", "lane": "adventure-game", "theme": "mixed", "solo": false, "series": null, "part": null},
