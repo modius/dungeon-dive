@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-07 — Priority drop: imported 1 video (Western Legends solo)
+
+- Pre-flight: synced nightly refresh updates from `origin/main`. Configuration passed and the transcript guard reported **0/15** across zero runs. Both integrity checks found zero errors and reported that dashboard stats could not be parsed.
+- The channel scan found one new upload, `j4x0ezHU4xw`, *Western Legends & Expansions: From the Solo Perspective*. The transcript fetched successfully and the 212-word summary passed validation.
+- Published [topic 2390](https://dungeondive.quest/t/2390), backdated to **2026-12-06T17:00:20Z**. Rate manifest: `archive/posts/post_results_20261206_224916.json`.
+- Posted the Keeper alert [A Ticket to Buzzard Gulch](https://dungeondive.quest/t/dungeon-dive-video-archive-update/1170/188), linking *When the West Gets Weird* (1964) and Daniel's solo review of *Fallen Land* (1591).
+- Rebuilt the archive dashboards and validated all four pages. Archive: **1,080 transcripts and 1,080 posts**, with zero videos pending and an empty planned queue.
+
 ## 2026-12-04 — Queue empty — no import or backfill work
 
 - Pre-flight: synced the nightly refresh from `origin/main`. Configuration passed. The transcript guard counted **1 of 15** from the Queen's Domain priority drop and reported **14 available**. The integrity check found zero errors and repeated the warning that dashboard stats could not be parsed.
