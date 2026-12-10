@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-11 — Priority drop: imported 1 video (Sublime Dark)
+
+- Pre-flight: synced the nightly refresh from `origin/main`. Configuration passed and all 15 transcript fetches were available. Both integrity reports recorded zero errors and the existing dashboard stats parser warning.
+- The channel scan found one new upload, `TJSto6QzSRk`, *Sublime Dark - Solo Dungeon Crawl - Overview and Review*. The transcript fetched successfully. The validated 203-word summary includes Daniel's disclosure that Tristan Hall sent the game and playmat.
+- Published [topic 2394](https://dungeondive.quest/t/2394), backdated to **2026-12-09T17:00:11Z**. Rate manifest: `archive/posts/post_results_20261210_235129.json`.
+- Posted the Keeper alert [The Cost of Looking Inside](https://dungeondive.quest/t/dungeon-dive-video-archive-update/1170/189), linking the *City of Chaos* review (1775) and the *Bloodborne* board game revisit (1833).
+- Rebuilt the archive dashboards and validated all four dashboard pages. The archive holds **1,081 transcripts and 1,081 posts**, with zero videos pending and an empty planned queue.
+
 ## 2026-12-07 — Priority drop: imported 1 video (Western Legends solo)
 
 - Pre-flight: synced nightly refresh updates from `origin/main`. Configuration passed and the transcript guard reported **0/15** across zero runs. Both integrity checks found zero errors and reported that dashboard stats could not be parsed.

@@ -1,7 +1,17 @@
 {
   "channel_id": "UCKW6yMwL_aEu83g6DdjVfxw",
-  "last_fetched": "2026-12-06T22:48:32.802260+00:00",
+  "last_fetched": "2026-12-10T23:50:52.358613+00:00",
   "videos": [
+    {
+      "video_id": "TJSto6QzSRk",
+      "title": "Sublime Dark - Solo Dungeon Crawl - Overview and Review",
+      "description": "Join the Dungeon Dive Patreon - Thanks for the support!  \nhttps://www.patreon.com/thedungeondive    \n\nDungeon Dive Quest - The Dungeon Dive Forum\nhttps://dungeondive.quest/  \n\nGet your Dungeon Dive T-Shirts!  \nhttps://www.teepublic.com/user/the-dungeon-dive",
+      "published_at": "2026-12-09T17:00:11Z",
+      "thumbnail_url": "https://i.ytimg.com/vi/TJSto6QzSRk/hqdefault.jpg",
+      "status": "imported",
+      "discourse_topic_id": 2394,
+      "imported_at": "2026-12-10T23:51:29.003023Z"
+    },
     {
       "video_id": "j4x0ezHU4xw",
       "title": "Western Legends & Expansions: From the Solo Perspective",
