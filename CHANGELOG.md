@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-14 — Priority drop: imported 1 video (Deluxe Hexploration Toolkit)
+
+- Pre-flight: synced the nightly refresh from `origin/main`. Configuration passed and all 15 transcript fetches were available. Both integrity checks found zero errors and repeated the existing dashboard stats parser warning.
+- The channel scan found one new upload, `FTAurI8JWIY`, *Deluxe Hexploration Toolkit - Inkwell Ideas - Review*. The transcript fetched successfully and the 219-word summary passed validation.
+- Published [topic 2397](https://dungeondive.quest/t/2397), backdated to **2026-12-13T17:00:38Z**. Rate manifest: `archive/posts/post_results_20261214_011841.json`.
+- Posted the Keeper alert [A Coastline on Loan](https://dungeondive.quest/t/dungeon-dive-video-archive-update/1170/190), linking the solo hexcrawl guide (1557) and the *MIRU* Hex Kit overview (1325).
+- Rebuilt the archive dashboards and validated all four pages. The archive holds **1,082 transcripts and 1,082 posts**, with zero videos pending and an empty planned queue.
+
 ## 2026-12-11 — Priority drop: imported 1 video (Sublime Dark)
 
 - Pre-flight: synced the nightly refresh from `origin/main`. Configuration passed and all 15 transcript fetches were available. Both integrity reports recorded zero errors and the existing dashboard stats parser warning.
