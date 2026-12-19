@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-19 — Priority drop: imported 1 video (Horrified: Ravenloft)
+
+- Pre-flight: synced `origin/main`. Configuration passed and all 15 transcript fetches were available. Both integrity checks found zero errors and repeated the existing dashboard stats parser warning.
+- The channel scan found one new upload, `7U5dkNFtMbw`, *Horrified: Dungeons & Dragons - Ravenloft (Overview)*. The transcript fetched successfully and the 202-word summary passed validation.
+- Published [topic 2409](https://dungeondive.quest/t/2409), backdated to **2026-12-16T17:00:22Z**. Rate manifest: `archive/posts/post_results_20261219_011202.json`.
+- Posted the Keeper alert [Another Invitation to the Castle](https://dungeondive.quest/t/dungeon-dive-video-archive-update/1170/191), linking Daniel's earlier *Horrified: Dungeons & Dragons* review (1185) and his review of the original *Horrified* (2165).
+- Rebuilt the archive dashboards and validated all four pages. The archive holds **1,083 transcripts and 1,083 posts**, with zero videos pending and an empty planned queue.
+
 ## 2026-12-14 — Priority drop: imported 1 video (Deluxe Hexploration Toolkit)
 
 - Pre-flight: synced the nightly refresh from `origin/main`. Configuration passed and all 15 transcript fetches were available. Both integrity checks found zero errors and repeated the existing dashboard stats parser warning.
