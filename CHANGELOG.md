@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-21 — Priority drop: imported 1 video (Adamastor)
+
+- Pre-flight: synced the nightly refresh from `origin/main`. Configuration passed and all 15 transcript fetches were available. Both integrity checks found zero errors and repeated the existing dashboard stats parser warning.
+- The channel scan found one new upload, `0YGtt91BGSw`, *Adamastor - Managing the Misery (Review)*. The transcript fetched successfully and the 213-word summary passed validation.
+- Published [topic 2413](https://dungeondive.quest/t/2413), backdated to **2026-12-20T17:00:17Z**. Rate manifest: `archive/posts/post_results_20261220_194039.json`.
+- Posted the Keeper alert [The Crew Has Remarks](https://dungeondive.quest/t/dungeon-dive-video-archive-update/1170/192), linking Daniel's *Broken Shores aka Godshard* coverage (1879).
+- Rebuilt the archive dashboards and validated all four pages. The archive holds **1,084 transcripts and 1,084 posts**, with zero videos pending and an empty planned queue.
+
 ## 2026-12-19 — Priority drop: imported 1 video (Horrified: Ravenloft)
 
 - Pre-flight: synced `origin/main`. Configuration passed and all 15 transcript fetches were available. Both integrity checks found zero errors and repeated the existing dashboard stats parser warning.
