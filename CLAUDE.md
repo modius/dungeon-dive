@@ -32,12 +32,13 @@ The system is mostly stateless scripts coordinating around a few JSON files. Und
 | `transcript_analytics.json` | `/analyze` | per-video taxonomy tags; computed | **no** (gitignored) |
 | `video_classification.json` | `/refresh` only | curated per-video subject / format / lane / theme / solo / series, judged by Claude from the title and summary; validated by `classify_videos.py` | **yes** |
 | `stats_history/YYYY-MM.csv` | `/refresh` only | thinned daily view history (daily under 90 days old, weekly after); the only source of launch curves and evergreen rates | **yes** (un-ignored from `*.csv`) |
+| `year_review_notes.json` | hand-curated | stories, Top 10 lists, verbatim quotes and dated forum counts for the year-in-review page, keyed by year; no skill writes it | **yes** |
 | `config.json` | user | API keys (YouTube, Discourse) | **no** (gitignored) |
 | `pending_imports/`, `ready_to_post/` | transient working dirs | transcript + post staging | **no** (gitignored except `.gitkeep`) |
 | `archive/transcripts/`, `archive/posts/` | post-success archive | committed permanent record | **yes** |
 | `archive/transcript_backfill.json` | `/backfill-transcripts` | `unavailable` map of imported videos confirmed captionless, so backfill skips them | **yes** |
 | `keeper-posts/keeper-*.md` | per-batch Keeper post bodies | committed | **yes** |
-| `docs/*.html` | dashboards | `index`/`health` by `update_dashboard.py`; `insights` by `build_insights.py`; `content` (the showcase) by `build_showcase.py` | **yes** |
+| `docs/*.html` | dashboards | `index`/`health` by `update_dashboard.py`; `insights` by `build_insights.py`; `content` (the showcase) by `build_showcase.py`; `year-in-review` by `build_year_review.py` | **yes** |
 
 **Selection logic in `/import` (decision tree, in order):**
 1. **Priority** — pending video in last 14 days → ad-hoc batch (cap 12), exit after posting; queue waits one cycle.
@@ -49,7 +50,7 @@ Priority videos never mutate `series_queue.json`. Interactive user overrides als
 
 ## Analytics pages (showcase + insights)
 
-`docs/content.html` (**Showcase**) tells the channel's story: year cards, records, milestones, obsessions, rituals, sagas. `docs/insights.html` (**Insights**) makes evidence-backed recommendations. Both are templates with one embedded data blob between `// @…-data-begin` / `// @…-data-end` markers, which the builders rewrite. The shared metrics live in `scripts/dashboard_data.py`.
+`docs/content.html` (**Showcase**) tells the channel's story: year cards, records, milestones, obsessions, rituals, sagas. `docs/insights.html` (**Insights**) makes evidence-backed recommendations. `docs/year-in-review.html` (**Year in Review**) covers one calendar year for the forum community: the video of the year, how Daniel's Top 10s changed, forum stories, small moments, then the numbers. Its stories are hand-written in `year_review_notes.json`, keyed by year (sections hide when a year has none); everything else is computed (December shows the year in progress; January–November the last full year). All three are templates with one embedded data blob between `// @…-data-begin` / `// @…-data-end` markers, which the builders rewrite. The shared metrics live in `scripts/dashboard_data.py`.
 
 - **Public data only.** There is no YouTube Analytics access (no impressions, CTR, retention or traffic sources). Everything is inferred from public counts, durations, titles, transcripts, the curated classification and `stats_history/`.
 - **Compare videos by breakout ratio, never by raw or mean views.** Breakout ratio is views ÷ the median of the ~20 uploads around the video, which cancels video age and channel growth. Views per day come from the history, not from views ÷ age.
@@ -108,6 +109,7 @@ python3 scripts/batch_post.py --config config.json --input-dir ready_to_post [--
 python3 scripts/update_dashboard.py --index video_index.json --dashboard docs/index.html
 python3 scripts/build_insights.py --index video_index.json --stats youtube_stats.json --analytics transcript_analytics.json --dashboard docs/insights.html
 python3 scripts/build_showcase.py --index video_index.json --stats youtube_stats.json --analytics transcript_analytics.json --dashboard docs/content.html
+python3 scripts/build_year_review.py [--year 2026]                                         # docs/year-in-review.html
 python3 scripts/classify_videos.py {missing --out FILE|apply RECORDS.json|validate|spec}   # curated classification
 python3 scripts/stats_history.py {snapshot|summary}                                        # committed view history
 python3 scripts/post_reply.py --config config.json --topic-id 1170 --body @keeper-posts/keeper-THEME.md
