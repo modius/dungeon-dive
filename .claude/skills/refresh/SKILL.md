@@ -77,7 +77,7 @@ python3 scripts/build_showcase.py --index video_index.json --stats youtube_stats
 python3 scripts/build_year_review.py
 ```
 
-`update_dashboard.py` updates the archive pages (index, health). `build_insights.py` writes the recommendations page. `build_showcase.py` writes the channel showcase (`content.html`). `build_year_review.py` writes the year in review (`year-in-review.html`): in December it covers the year in progress (so the nightly keeps it current to 31 Dec), and from January to November it keeps showing the last full year. The last two embed one data blob each, between `// @…-data-begin` / `// @…-data-end` markers. They rewrite only that blob, so the page markup is a hand-maintained template.
+`update_dashboard.py` updates the archive pages (index, health). `build_insights.py` writes the recommendations page. `build_showcase.py` writes the channel showcase (`content.html`). `build_year_review.py` writes the year in review (`year-in-review.html`): in December it covers the year in progress (so the nightly keeps it current to 31 Dec), and from January to November it keeps showing the last full year. Its stories come from the hand-written `year_review_notes.json`, which this skill never edits; each December, draft that year's entry with the user. The last two embed one data blob each, between `// @…-data-begin` / `// @…-data-end` markers. They rewrite only that blob, so the page markup is a hand-maintained template.
 
 ### 7. Validate the generated dashboards
 

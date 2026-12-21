@@ -71,6 +71,7 @@
   @media (max-width: 900px) { .totals { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 520px) { .totals { grid-template-columns: repeat(2, 1fr); } .total .value { font-size: 24px; } }
 
+  @media (max-width: 600px) { .hero { height: 270px; } .hero h1 { font-size: 24px; } }
   .lede { font-size: 15px; color: var(--text-dim); max-width: 820px; margin: 4px 0 8px; }
   .lede b { color: var(--text); font-weight: 600; }
 
@@ -103,6 +104,7 @@
   .record { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0;
             display: flex; flex-direction: column; gap: 6px; }
   .record .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--gold); }
+  .record .text { font-size: 14px; color: var(--text-dim); }
   .record .value { font-size: 18px; font-weight: 650; letter-spacing: -0.2px; }
   .record .vid { font-size: 13px; color: var(--text-dim); }
   .record .when { font-size: 12px; color: var(--text-faint); }
@@ -127,10 +129,18 @@
   .pb .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
   .pb .val .s { color: var(--text-faint); display: block; font-size: 11px; }
 
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .chip { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-dim); text-decoration: none; }
-  a.chip:hover { color: var(--text); border-color: var(--text-faint); }
-  .chip .n { color: var(--text-faint); margin-left: 4px; }
+  /* Top 10 changes */
+  .t10 { list-style: none; }
+  .t10 li { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--grid); font-size: 14px; }
+  .t10 .pos { color: var(--text-faint); text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
+  .t10 li.first .g { color: var(--gold); font-weight: 650; }
+  .move { font-size: 12px; color: var(--text-dim); white-space: nowrap; }
+  .move.new { color: var(--gold); font-weight: 600; }
+  .story blockquote { border-left: 2px solid var(--gold); padding-left: 12px; margin: 14px 0; color: var(--text); font-size: 16px; }
+  .story p, .prose { font-size: 14px; color: var(--text-dim); margin-bottom: 10px; max-width: 760px; }
+  .story h3 { font-size: 18px; font-weight: 650; margin-bottom: 8px; }
+  .prose b { color: var(--text); }
+  .origin { border-top: 1px solid var(--grid); margin-top: 18px; padding-top: 14px; font-size: 14px; color: var(--text-dim); }
 
   /* Lists */
   .list { list-style: none; display: flex; flex-direction: column; }
@@ -140,15 +150,11 @@
   .list .sub { color: var(--text-faint); font-size: 12px; }
   .list .m { color: var(--text-dim); white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 12px; }
 
-  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
-  @media (max-width: 720px) { .stats-row { grid-template-columns: 1fr 1fr; } }
-  .stat .value { font-size: 24px; font-weight: 700; letter-spacing: -0.4px; }
-  .stat .label { font-size: 12px; color: var(--text-dim); }
   .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-dim); margin-bottom: 10px; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
   .chart { position: relative; width: 100%; }
-  .h-220 { height: 220px; } .h-260 { height: 260px; } .h-300 { height: 300px; }
+  .h-200 { height: 200px; } .h-260 { height: 260px; }
   .empty { color: var(--text-faint); font-size: 13px; padding: 20px 0; text-align: center; }
   footer { color: var(--text-faint); font-size: 12px; text-align: center; margin: 40px 0 12px; }
 </style>
@@ -168,7 +174,7 @@
     </nav>
     <div class="hero-content">
       <h1 id="heroTitle">The year in review</h1>
-      <div class="subtitle" id="heroSub">A year of The Dungeon Dive · every video links to its forum topic</div>
+      <div class="subtitle" id="heroSub">A year of The Dungeon Dive</div>
     </div>
   </div>
 
@@ -176,26 +182,72 @@
   <div class="card" style="margin-top:18px"><div class="totals" id="totals"></div></div>
 
   <div class="section-head"><h2 id="spotHead">Video of the year</h2></div>
-  <div class="card"><div class="spot" id="spot"></div></div>
+  <div class="card"><div class="spot" id="spot"></div><div class="origin" id="origin" hidden></div></div>
+
+  <section id="topListsSec" hidden>
+    <div class="section-head"><h2>The Top 10s, reshuffled</h2><p id="topListsIntro"></p></div>
+    <div class="grid-2" id="topLists"></div>
+  </section>
+
+  <section id="communitySec" hidden>
+    <div class="section-head"><h2>What you made and talked about</h2></div>
+    <div class="grid-2">
+      <div class="card story" id="story"></div>
+      <div class="card">
+        <div class="card-title">Lively threads started this year</div>
+        <div class="card-sub" id="threadsSub"></div>
+        <ul class="list" id="threads"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="gamesSec">
+    <div class="section-head"><h2 id="gamesHead">Video games on the channel</h2><p id="gamesText"></p></div>
+    <div class="card">
+      <div class="card-title">Video game uploads per year</div>
+      <div class="chart h-200"><canvas id="gamesChart"></canvas></div>
+    </div>
+  </section>
+
+  <section id="momentsSec" hidden>
+    <div class="section-head"><h2>Small moments</h2></div>
+    <div class="records" id="moments"></div>
+  </section>
+
+  <div class="section-head">
+    <h2>What the year was about</h2>
+    <p id="mixIntro">Each lane's share of the year's uploads (coloured), against its share of everything before (grey).</p>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-title">By lane</div><div class="pairs-bars" id="laneBars"></div></div>
+    <div class="card"><div class="card-title">By format</div><div class="pairs-bars" id="formatBars"></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Kept coming back to</div>
+      <div class="card-sub" id="subjectsSub"></div>
+      <ul class="list" id="subjects"></ul>
+    </div>
+    <div class="card">
+      <div id="debutsBox" hidden>
+        <div class="card-title">Memorable debuts</div>
+        <div class="card-sub">A few of the games that got their first video this year.</div>
+        <ul class="list" id="debuts" style="margin-bottom:22px"></ul>
+      </div>
+      <div class="card-title">Series and sagas</div>
+      <div class="card-sub">Runs with two or more parts this year.</div>
+      <ul class="list" id="series"></ul>
+    </div>
+  </div>
+
+  <div class="section-head"><h2 id="recordsHead">Records of the year</h2></div>
+  <div class="records" id="records"></div>
 
   <div class="section-head">
     <h2 id="topHead">The year's most watched</h2>
-    <p>Ranked by views so far. Older uploads have had longer to collect them, so the right-hand column also gives views at 30 days where the history has them — the fair comparison.</p>
+    <p>Older uploads have had longer to collect views. The multiple compares each video with the uploads around it, which cancels its age. Videos need 60 days before they get one.</p>
   </div>
   <div class="card"><ol class="rank" id="top"></ol></div>
-
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-title">Breakouts</div>
-      <div class="card-sub">Views against the ~20 uploads around each video, which cancels its age. Needs 60 days, so the last two months aren't rated yet.</div>
-      <ol class="rank" id="breakouts"></ol>
-    </div>
-    <div class="card">
-      <div class="card-title">Fastest first weeks</div>
-      <div class="card-sub" id="fastSub"></div>
-      <ol class="rank" id="fast"></ol>
-    </div>
-  </div>
 
   <div class="section-head">
     <h2>Month by month</h2>
@@ -207,67 +259,12 @@
     <div class="months" id="months"></div>
   </div>
 
-  <div class="section-head">
-    <h2>What the year was about</h2>
-    <p id="mixIntro">Each lane's share of the year's uploads (coloured), against its share of everything before (grey).</p>
-  </div>
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-title">By lane</div>
-      <div class="pairs-bars" id="laneBars"></div>
-    </div>
-    <div class="card">
-      <div class="card-title">By format</div>
-      <div class="pairs-bars" id="formatBars"></div>
-    </div>
-  </div>
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-title">Kept coming back to</div>
-      <div class="card-sub" id="subjectsSub"></div>
-      <ul class="list" id="subjects"></ul>
-      <div class="card-title" style="margin-top:20px" id="newHead">New to the channel</div>
-      <div class="chips" id="newSubjects"></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Series and sagas</div>
-      <div class="card-sub">Recurring shows and multi-part runs with two or more parts this year.</div>
-      <ul class="list" id="series"></ul>
-      <div class="card-title" style="margin-top:22px">The upload rhythm</div>
-      <div class="card-sub" id="rhythmSub"></div>
-      <div class="chart h-220"><canvas id="rhythmChart"></canvas></div>
-    </div>
-  </div>
+  <section id="backSec" hidden>
+    <div class="section-head"><h2>Old favourites, still finding viewers</h2><p id="backIntro"></p></div>
+    <div class="card"><ol class="rank" id="back"></ol></div>
+  </section>
 
-  <div class="section-head"><h2 id="recordsHead">Records of the year</h2></div>
-  <div class="records" id="records"></div>
-
-  <div class="section-head">
-    <h2>The whole channel</h2>
-    <p id="channelIntro"></p>
-  </div>
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-title">Channel views per day</div>
-      <div class="card-sub">Average daily views across every video, between weekly full snapshots.</div>
-      <div class="chart h-300"><canvas id="perDayChart"></canvas></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Back-catalogue favourites</div>
-      <div class="card-sub" id="backSub"></div>
-      <ol class="rank" id="back"></ol>
-    </div>
-  </div>
-
-  <div class="section-head">
-    <h2>The archive's year</h2>
-    <p id="archiveIntro"></p>
-  </div>
-  <div class="card">
-    <div class="stats-row" id="archiveStats"></div>
-    <div class="card-title">Forum topics posted each month</div>
-    <div class="chart h-220"><canvas id="postedChart"></canvas></div>
-  </div>
+  <div class="section-head"><h2>The archive</h2><p id="archiveIntro"></p></div>
 
   <footer id="footer"></footer>
 </div>
@@ -275,7 +272,7 @@
 <script>
 // ── Embedded data (generated by scripts/build_year_review.py — do not edit by hand) ──
 // @year-data-begin
-const YEAR = {"year":2026,"generated":"2026-12-21","complete":false,"totals":{"this":{"uploads":113,"hours":56,"minutes_median":27,"views":1628422,"likes":43042,"comments":5952,"words":538375},"prev":{"uploads":106,"hours":56,"minutes_median":28,"views":1090967,"likes":48383,"comments":6385,"words":582609}},"channel_views":{"from":"2026-04-09","to":"2026-12-16","start_total":7355037,"end_total":9507606,"gained":2152569,"per_day":[{"date":"2026-04-16","per_day":3782},{"date":"2026-04-28","per_day":4469},{"date":"2026-05-05","per_day":4545},{"date":"2026-05-13","per_day":3921},{"date":"2026-05-20","per_day":4587},{"date":"2026-05-27","per_day":3699},{"date":"2026-06-03","per_day":5996},{"date":"2026-06-10","per_day":4540},{"date":"2026-06-17","per_day":4149},{"date":"2026-06-24","per_day":5069},{"date":"2026-07-01","per_day":4808},{"date":"2026-07-08","per_day":4544},{"date":"2026-07-15","per_day":4726},{"date":"2026-07-22","per_day":4651},{"date":"2026-07-29","per_day":6080},{"date":"2026-08-05","per_day":4653},{"date":"2026-08-12","per_day":6662},{"date":"2026-08-19","per_day":4814},{"date":"2026-08-26","per_day":3225},{"date":"2026-09-02","per_day":11595},{"date":"2026-09-09","per_day":10124},{"date":"2026-09-16","per_day":20187},{"date":"2026-09-23","per_day":20699},{"date":"2026-09-30","per_day":16903},{"date":"2026-10-07","per_day":11828},{"date":"2026-10-14","per_day":9740},{"date":"2026-10-21","per_day":9441},{"date":"2026-10-28","per_day":12945},{"date":"2026-11-04","per_day":17652},{"date":"2026-11-11","per_day":13456},{"date":"2026-11-18","per_day":14923},{"date":"2026-11-25","per_day":10501},{"date":"2026-12-02","per_day":11040},{"date":"2026-12-09","per_day":11924},{"date":"2026-12-16","per_day":11877}],"back_catalogue":{"gained":790923,"videos":984,"earning":175,"top":[{"id":"wSnq-Unha34","title":"It's Fun to Go Alone - Top 10 Solo RPGs","date":"2025-08-03","views":226808,"topic":1214,"ratio":34.25,"gained":101617,"lane":"Solo RPGs"},{"id":"KqZv27fFQlQ","title":"The Top 10 Dungeon Crawls of all Time (2024 edition)","date":"2024-04-14","views":165364,"topic":15,"ratio":26.91,"gained":32486,"lane":"Dungeon crawlers"},{"id":"iYHt1pdScK0","title":"A Beginner's Guide to Solo Role Playing (solo RPGs), by the Dungeon Dive","date":"2022-08-21","views":223668,"topic":19,"ratio":52.7,"gained":25515,"lane":"Solo RPGs"},{"id":"eM2S4pWeczs","title":"A guide to solo, analog, dungeon crawls (solo RPG)","date":"2024-06-19","views":168572,"topic":18,"ratio":23.54,"gained":24504,"lane":"Solo RPGs"},{"id":"kzQhIJnlTsI","title":"Sandbox Generator - a tool worth it's weight in gold (review) (solo RPG)","date":"2023-06-16","views":104950,"topic":1706,"ratio":26.85,"gained":10708,"lane":"Solo RPGs"},{"id":"zceKtRTdgSo","title":"Cartograph Atlas Edition - Game Play and Overview (solo RPG)","date":"2025-07-13","views":22350,"topic":1232,"ratio":4.05,"gained":10579,"lane":"Solo RPGs"},{"id":"7m_UlzkGLlA","title":"A Guide to Solo Analog Horror (Solo RPG)","date":"2024-08-21","views":41390,"topic":31,"ratio":5.53,"gained":9207,"lane":"Solo RPGs"},{"id":"OsN0NNVuu7o","title":"A Guide to Solo RPG Oracles and Generators","date":"2025-02-12","views":27333,"topic":1320,"ratio":4.15,"gained":8714,"lane":"Solo RPGs"},{"id":"vmSPrsKC8i8","title":"Dungenerator - Die in a Dungeon - This Game Rules!","date":"2025-10-19","views":54850,"topic":1191,"ratio":9.44,"gained":7904,"lane":"Dungeon crawlers"},{"id":"nMQCA_C9zoQ","title":"Top 10 Adventure Board Games - 2024 edition","date":"2024-06-09","views":108064,"topic":20,"ratio":13.92,"gained":7863,"lane":"Adventure games"}]}},"spotlight":{"id":"1eL6P_PR6FA","title":"Sunrot - The Simplest Game I've ever Played","date":"2026-09-13","views":420258,"topic":2175,"ratio":68.95,"rank_views":1,"rank_ratio":1,"runner_up":{"id":"wSnq-Unha34","title":"It's Fun to Go Alone - Top 10 Solo RPGs","date":"2025-08-03","views":226808,"topic":1214,"ratio":34.25},"likes":3155,"comments":223,"day7":140577,"day30":240014,"curve":[{"date":"2026-09-15","views":40127},{"date":"2026-09-16","views":82245},{"date":"2026-09-17","views":114039},{"date":"2026-09-18","views":128566},{"date":"2026-09-19","views":139316},{"date":"2026-09-20","views":140577},{"date":"2026-09-21","views":150155},{"date":"2026-09-22","views":154651},{"date":"2026-09-23","views":160392},{"date":"2026-09-24","views":168015},{"date":"2026-09-25","views":175850},{"date":"2026-09-26","views":181965},{"date":"2026-09-27","views":188077},{"date":"2026-09-28","views":192584},{"date":"2026-09-29","views":196986},{"date":"2026-09-30","views":203860},{"date":"2026-10-01","views":205307},{"date":"2026-10-02","views":210269},{"date":"2026-10-03","views":210963},{"date":"2026-10-04","views":214012},{"date":"2026-10-05","views":217448},{"date":"2026-10-06","views":221344},{"date":"2026-10-07","views":223972},{"date":"2026-10-08","views":226374},{"date":"2026-10-09","views":228555},{"date":"2026-10-10","views":231099},{"date":"2026-10-11","views":233393},{"date":"2026-10-12","views":236311},{"date":"2026-10-13","views":240014},{"date":"2026-10-14","views":240545},{"date":"2026-10-15","views":242040},{"date":"2026-10-16","views":243433},{"date":"2026-10-17","views":244230},{"date":"2026-10-18","views":245134},{"date":"2026-10-19","views":245867},{"date":"2026-10-20","views":246792},{"date":"2026-10-21","views":247648},{"date":"2026-10-22","views":248524},{"date":"2026-10-23","views":249526},{"date":"2026-10-24","views":250528},{"date":"2026-10-25","views":251734},{"date":"2026-10-26","views":253563},{"date":"2026-10-27","views":256166},{"date":"2026-10-28","views":258543},{"date":"2026-10-29","views":260882},{"date":"2026-10-30","views":262927},{"date":"2026-10-31","views":265341},{"date":"2026-11-01","views":267758},{"date":"2026-11-02","views":269886},{"date":"2026-11-03","views":272537},{"date":"2026-11-04","views":275824},{"date":"2026-11-05","views":279782},{"date":"2026-11-06","views":283269},{"date":"2026-11-07","views":285956},{"date":"2026-11-08","views":289248},{"date":"2026-11-09","views":293055},{"date":"2026-11-10","views":297658},{"date":"2026-11-11","views":301743},{"date":"2026-11-12","views":306498},{"date":"2026-11-13","views":312145},{"date":"2026-11-14","views":316100},{"date":"2026-11-15","views":319883},{"date":"2026-11-16","views":323588},{"date":"2026-11-17","views":327446},{"date":"2026-11-18","views":331659},{"date":"2026-11-19","views":335954},{"date":"2026-11-20","views":339429},{"date":"2026-11-21","views":341680},{"date":"2026-11-22","views":343470},{"date":"2026-11-23","views":345699},{"date":"2026-11-24","views":348058},{"date":"2026-11-25","views":350550},{"date":"2026-11-26","views":353661},{"date":"2026-11-27","views":356452},{"date":"2026-11-28","views":359332},{"date":"2026-11-29","views":362040},{"date":"2026-11-30","views":364515},{"date":"2026-12-01","views":366994},{"date":"2026-12-02","views":369393},{"date":"2026-12-03","views":372167},{"date":"2026-12-04","views":374636},{"date":"2026-12-05","views":377818},{"date":"2026-12-06","views":381155},{"date":"2026-12-07","views":384871},{"date":"2026-12-08","views":388295},{"date":"2026-12-09","views":392494},{"date":"2026-12-10","views":396401},{"date":"2026-12-11","views":400010},{"date":"2026-12-18","views":412001}]},"top":[{"id":"1eL6P_PR6FA","title":"Sunrot - The Simplest Game I've ever Played","date":"2026-09-13","views":420258,"topic":2175,"ratio":68.95,"day7":140577,"day30":240014,"age":99,"lane":"Group RPGs"},{"id":"fHUOYIXcpuc","title":"Top 10 Dungeon Crawls of All Time (2026 Edition)","date":"2026-11-01","views":98898,"topic":2343,"day7":61495,"day30":85522,"age":50,"lane":"Dungeon crawlers"},{"id":"MOmBOx1LEJU","title":"The Ultimate Guide to Solo Hexcrawls (Solo RPGs and Board Games)","date":"2026-04-26","views":61048,"topic":1557,"ratio":10.87,"day7":16529,"day30":25976,"age":239,"lane":"Solo RPGs"},{"id":"QQh0twun7tg","title":"Book of Dungeon - An Activity Book for Dungeon Crawlers","date":"2026-03-01","views":54386,"topic":1342,"ratio":7.82,"day7":null,"day30":null,"age":295,"lane":"Gamebooks"},{"id":"ZDmKI7YRHkk","title":"Top 10 Adventure Games of All Time (2026 edition)","date":"2026-10-25","views":46769,"topic":2334,"day7":34922,"day30":44184,"age":57,"lane":"Adventure games"},{"id":"svTgRSTyypU","title":"Valpiedra - Diablo Meets Darkest Dungeon (Review)","date":"2026-02-04","views":32556,"topic":1246,"ratio":4.05,"day7":null,"day30":null,"age":320,"lane":"Dungeon crawlers"},{"id":"pCghepSi0M8","title":"Arkham Horror 2nd Edition - Remastered - My Thoughts","date":"2026-08-05","views":32040,"topic":2018,"ratio":6.19,"day7":13809,"day30":15953,"age":138,"lane":"Adventure games"},{"id":"fnKAo4k4j0I","title":"Crimson Desert and the Joys of Digital Tourism","date":"2026-08-26","views":28078,"topic":2077,"ratio":4.33,"day7":20724,"day30":27521,"age":117,"lane":"Video games"},{"id":"UyFtwB6-RNs","title":"13 Great Games You Can Buy Right Now!*","date":"2026-11-15","views":26853,"topic":2354,"day7":21352,"day30":26541,"age":36,"lane":"Adventure games"},{"id":"FTAurI8JWIY","title":"Deluxe Hexploration Toolkit - Inkwell Ideas - Review","date":"2026-12-13","views":24028,"topic":2397,"day7":23735,"day30":null,"age":8,"lane":"Adventure games"}],"breakouts":[{"id":"MOmBOx1LEJU","title":"The Ultimate Guide to Solo Hexcrawls (Solo RPGs and Board Games)","date":"2026-04-26","views":61048,"topic":1557,"ratio":10.87,"lane":"Solo RPGs"},{"id":"QQh0twun7tg","title":"Book of Dungeon - An Activity Book for Dungeon Crawlers","date":"2026-03-01","views":54386,"topic":1342,"ratio":7.82,"lane":"Gamebooks"},{"id":"pCghepSi0M8","title":"Arkham Horror 2nd Edition - Remastered - My Thoughts","date":"2026-08-05","views":32040,"topic":2018,"ratio":6.19,"lane":"Adventure games"},{"id":"fnKAo4k4j0I","title":"Crimson Desert and the Joys of Digital Tourism","date":"2026-08-26","views":28078,"topic":2077,"ratio":4.33,"lane":"Video games"},{"id":"svTgRSTyypU","title":"Valpiedra - Diablo Meets Darkest Dungeon (Review)","date":"2026-02-04","views":32556,"topic":1246,"ratio":4.05,"lane":"Dungeon crawlers"},{"id":"NEahGL5R0HI","title":"Astroprisma - One Book Solution for Great Sci-Fi Solo Roleplaying (Solo RPG)","date":"2026-07-12","views":19125,"topic":1919,"ratio":3.34,"lane":"Solo RPGs"}],"fast_starts":{"measured":76,"median_day7":5432,"items":[{"id":"1eL6P_PR6FA","title":"Sunrot - The Simplest Game I've ever Played","date":"2026-09-13","views":420258,"topic":2175,"ratio":68.95,"day7":140577},{"id":"fHUOYIXcpuc","title":"Top 10 Dungeon Crawls of All Time (2026 Edition)","date":"2026-11-01","views":98898,"topic":2343,"day7":61495},{"id":"ZDmKI7YRHkk","title":"Top 10 Adventure Games of All Time (2026 edition)","date":"2026-10-25","views":46769,"topic":2334,"day7":34922},{"id":"FTAurI8JWIY","title":"Deluxe Hexploration Toolkit - Inkwell Ideas - Review","date":"2026-12-13","views":24028,"topic":2397,"day7":23735},{"id":"UyFtwB6-RNs","title":"13 Great Games You Can Buy Right Now!*","date":"2026-11-15","views":26853,"topic":2354,"day7":21352},{"id":"fnKAo4k4j0I","title":"Crimson Desert and the Joys of Digital Tourism","date":"2026-08-26","views":28078,"topic":2077,"ratio":4.33,"day7":20724}]},"months":[{"month":1,"uploads":8,"lanes":{"books-screen":2,"other":2,"adventure-game":2,"videogame":1,"dungeon-crawler":1},"top":{"id":"dHJbG72Itp8","title":"Warhammer Quest: Darkwater - Review","date":"2026-01-18","views":18859,"topic":1157,"ratio":2.83}},{"month":2,"uploads":8,"lanes":{"videogame":1,"dungeon-crawler":2,"adventure-game":3,"solo-rpg":2},"top":{"id":"svTgRSTyypU","title":"Valpiedra - Diablo Meets Darkest Dungeon (Review)","date":"2026-02-04","views":32556,"topic":1246,"ratio":4.05}},{"month":3,"uploads":9,"lanes":{"solo-rpg":1,"other":2,"adventure-game":2,"videogame":1,"dungeon-crawler":2,"group-rpg":1},"top":{"id":"QQh0twun7tg","title":"Book of Dungeon - An Activity Book for Dungeon Crawlers","date":"2026-03-01","views":54386,"topic":1342,"ratio":7.82}},{"month":4,"uploads":9,"lanes":{"dungeon-crawler":1,"wargame":1,"books-screen":1,"solo-rpg":3,"adventure-game":2,"videogame":1},"top":{"id":"MOmBOx1LEJU","title":"The Ultimate Guide to Solo Hexcrawls (Solo RPGs and Board Games)","date":"2026-04-26","views":61048,"topic":1557,"ratio":10.87}},{"month":5,"uploads":9,"lanes":{"solo-rpg":5,"adventure-game":1,"dungeon-crawler":2,"other":1},"top":{"id":"mOqGGh-ot08","title":"Tomb Raider: The Crypt of Chronos - I LOVE This Game (Review)","date":"2026-05-31","views":15874,"topic":1698,"ratio":2.77}},{"month":6,"uploads":8,"lanes":{"adventure-game":3,"other":3,"videogame":1,"solo-rpg":1},"top":{"id":"IM0HdpgIDq8","title":"Why I Love A Touch of Evil: The Supernatural Game (Updated Review 2026)","date":"2026-06-17","views":13626,"topic":1781,"ratio":2.38}},{"month":7,"uploads":10,"lanes":{"adventure-game":2,"dungeon-crawler":3,"solo-rpg":3,"wargame":1,"videogame":1},"top":{"id":"NEahGL5R0HI","title":"Astroprisma - One Book Solution for Great Sci-Fi Solo Roleplaying (Solo RPG)","date":"2026-07-12","views":19125,"topic":1919,"ratio":3.34}},{"month":8,"uploads":13,"lanes":{"solo-rpg":2,"videogame":5,"adventure-game":2,"dungeon-crawler":4},"top":{"id":"pCghepSi0M8","title":"Arkham Horror 2nd Edition - Remastered - My Thoughts","date":"2026-08-05","views":32040,"topic":2018,"ratio":6.19}},{"month":9,"uploads":14,"lanes":{"videogame":7,"adventure-game":5,"group-rpg":1,"dungeon-crawler":1},"top":{"id":"1eL6P_PR6FA","title":"Sunrot - The Simplest Game I've ever Played","date":"2026-09-13","views":420258,"topic":2175,"ratio":68.95}},{"month":10,"uploads":11,"lanes":{"videogame":4,"adventure-game":3,"dungeon-crawler":2,"books-screen":1,"solo-rpg":1},"top":{"id":"ZDmKI7YRHkk","title":"Top 10 Adventure Games of All Time (2026 edition)","date":"2026-10-25","views":46769,"topic":2334}},{"month":11,"uploads":8,"lanes":{"dungeon-crawler":3,"wargame":1,"adventure-game":3,"solo-rpg":1},"top":{"id":"fHUOYIXcpuc","title":"Top 10 Dungeon Crawls of All Time (2026 Edition)","date":"2026-11-01","views":98898,"topic":2343}},{"month":12,"uploads":6,"lanes":{"videogame":1,"other":2,"dungeon-crawler":1,"adventure-game":2},"top":{"id":"FTAurI8JWIY","title":"Deluxe Hexploration Toolkit - Inkwell Ideas - Review","date":"2026-12-13","views":24028,"topic":2397}}],"lanes":[{"key":"dungeon-crawler","label":"Dungeon crawlers","count":22,"share":0.1947,"before":0.3415},{"key":"adventure-game","label":"Adventure games","count":30,"share":0.2655,"before":0.2561},{"key":"solo-rpg","label":"Solo RPGs & gamebooks","count":19,"share":0.1681,"before":0.1697},{"key":"group-rpg","label":"Group RPGs","count":2,"share":0.0177,"before":0.0264},{"key":"wargame","label":"Wargames & skirmish","count":3,"share":0.0265,"before":0.0132},{"key":"videogame","label":"Video games","count":23,"share":0.2035,"before":0.0122},{"key":"books-screen","label":"Books & screen","count":4,"share":0.0354,"before":0.0722},{"key":"other","label":"Other board games & hobby","count":10,"share":0.0885,"before":0.1087}],"formats":[{"key":"review","label":"Reviews","count":44,"share":0.3894,"before":0.3232},{"key":"first-look","label":"First looks","count":25,"share":0.2212,"before":0.2785},{"key":"playthrough","label":"Playthroughs","count":18,"share":0.1593,"before":0.1006},{"key":"discussion","label":"Discussions","count":8,"share":0.0708,"before":0.1057},{"key":"top-list","label":"Top lists","count":9,"share":0.0796,"before":0.0508},{"key":"guide","label":"Guides","count":7,"share":0.0619,"before":0.0488},{"key":"crowdfund","label":"Crowdfund previews","count":2,"share":0.0177,"before":0.0295},{"key":"other","label":"Interviews & channel","count":0,"share":0.0,"before":0.063}],"subjects":{"top":[{"name":"Dark Souls","count":13},{"name":"Pauper's Ladder","count":3},{"name":"Queen's Domain","count":2},{"name":"Arkham Horror","count":2},{"name":"Mini Rogue","count":2},{"name":"Dungeon Degenerates","count":2},{"name":"Drifter","count":2},{"name":"Tomb Raider: The Crypt of Chronos","count":2}],"distinct":69,"new_count":46,"new":[{"id":"qmcbY6Sr_mw","title":"Hercules and the 12 Labors - Review","date":"2026-01-07","views":3761,"topic":1158,"ratio":0.47,"subject":"Hercules and the 12 Labors"},{"id":"0A3d0lovA9c","title":"Sol Cesto - Press Your Luck - The Game (Digital Dive)","date":"2026-01-14","views":3559,"topic":1164,"ratio":0.51,"subject":"Sol Cesto"},{"id":"cMFi9XkhDDQ","title":"Queen's Domain - Demo Preview - A New King's Field Like","date":"2026-02-01","views":2815,"topic":1196,"ratio":0.29,"subject":"Queen's Domain"},{"id":"svTgRSTyypU","title":"Valpiedra - Diablo Meets Darkest Dungeon (Review)","date":"2026-02-04","views":32556,"topic":1246,"ratio":4.05,"subject":"Valpiedra"},{"id":"-Fkj0aK2dO8","title":"LA-1: Solo and Co-op Cyberpunk Detective Game (Overview and Review)","date":"2026-02-15","views":6932,"topic":1316,"ratio":0.84,"subject":"LA-1"},{"id":"QQh0twun7tg","title":"Book of Dungeon - An Activity Book for Dungeon Crawlers","date":"2026-03-01","views":54386,"topic":1342,"ratio":7.82,"subject":"Book of Dungeon"},{"id":"pTqxjQV_PYU","title":"Storyfold: Wildwoods - Solo, Narrative Card Game (Review)","date":"2026-03-08","views":11321,"topic":1343,"ratio":1.78,"subject":"Storyfold"},{"id":"yeBCQurwTAM","title":"Vampire Crawlers - Dungeon Crawling Vampire Survivors","date":"2026-03-11","views":4212,"topic":1417,"ratio":0.61,"subject":"Vampire Crawlers"},{"id":"Ati51CQqpKY","title":"The Restless - The Masterwork of an Outsider (Review)","date":"2026-03-22","views":7486,"topic":1403,"ratio":1.29,"subject":"The Restless"},{"id":"5b4RSDrkc8I","title":"Aberration - Gothic Horror Tower Defense (Review)","date":"2026-03-25","views":5382,"topic":null,"ratio":0.93,"subject":"Aberration"},{"id":"KNwEQXDv5XM","title":"Dice Commandos - Tactical Espionage Dice Rolling Action","date":"2026-04-05","views":9058,"topic":1471,"ratio":1.61,"subject":"Dice Commandos"},{"id":"U9sNqbVd1L8","title":"Choir of Flesh - Solo RPG - Overview and Review","date":"2026-04-12","views":5180,"topic":1513,"ratio":0.84,"subject":"Choir of Flesh"},{"id":"_ALc4VJkpjA","title":"Stonesaga - A Triumph of the Modern Adventure Game (Review)","date":"2026-04-19","views":15082,"topic":1550,"ratio":2.69,"subject":"Stonesaga"},{"id":"SoVnrdQ7b_s","title":"CY_Korg - A Simple Cyberpunk Solo Game","date":"2026-04-23","views":5846,"topic":1558,"ratio":1.11,"subject":"Korg"},{"id":"3A0Gwb7nmw8","title":"Jotunnslayer: Hordes of Hel (Playing as Conan)","date":"2026-04-29","views":3026,"topic":1566,"ratio":0.54,"subject":"Jotunnslayer: Hordes of Hel"},{"id":"p-Ig77st4KY","title":"The Adventurer: Solo Hexcrawl Review and Game Play","date":"2026-05-03","views":10788,"topic":1574,"ratio":2.02,"subject":"Drifter"},{"id":"UVkQsLv7n2s","title":"GameMaster's Apprentice: An Oracle for Every Genre","date":"2026-05-06","views":2684,"topic":1596,"ratio":0.5,"subject":"GameMaster's Apprentice"},{"id":"zx1Xu1eI_UM","title":"Wastelandia: Solo and Co-Op Boss Battler (Review)","date":"2026-05-20","views":2354,"topic":1685,"ratio":0.42,"subject":"Wastelandia"},{"id":"ccZaP6LEaLI","title":"Alone Against the Zone - Review and Overview","date":"2026-05-24","views":11630,"topic":1695,"ratio":2.05,"subject":"Alone Against the Zone"},{"id":"mOqGGh-ot08","title":"Tomb Raider: The Crypt of Chronos - I LOVE This Game (Review)","date":"2026-05-31","views":15874,"topic":1698,"ratio":2.77,"subject":"Tomb Raider: The Crypt of Chronos"},{"id":"F5WCr1Md6mk","title":"Mandalorian Adventures: Clan of Two Expansion and Star Wars Talk","date":"2026-06-03","views":2343,"topic":1720,"ratio":0.38,"subject":"Mandalorian Adventures"},{"id":"ppIXkOvS4WI","title":"Deep Regrets - Solo Review","date":"2026-06-07","views":5490,"topic":1731,"ratio":0.83,"subject":"Deep Regrets"},{"id":"hJ3DwYLFjcY","title":"Kryptothera - The Cryptid Pursuit (Overview)","date":"2026-06-10","views":4341,"topic":1751,"ratio":0.7,"subject":"Kryptothera"},{"id":"xGMFiacVSrk","title":"Rolling Deep: Solo Dice Building Roguelike (Kickstarter Preview)","date":"2026-06-24","views":5966,"topic":1828,"ratio":0.85,"subject":"Rolling Deep"},{"id":"uNX13pgpGBU","title":"Corrupted Crypts - Solo Dungeon Crawl - Review","date":"2026-07-05","views":6705,"topic":1887,"ratio":1.17,"subject":"Corrupted Crypts"},{"id":"NEahGL5R0HI","title":"Astroprisma - One Book Solution for Great Sci-Fi Solo Roleplaying (Solo RPG)","date":"2026-07-12","views":19125,"topic":1919,"ratio":3.34,"subject":"Astroprisma"},{"id":"aVKjY_uB3tA","title":"Battletech: Alpha Strike with Aces Co-Op/Solo Rules (Overview)","date":"2026-07-15","views":4119,"topic":1922,"ratio":0.59,"subject":"Battletech"},{"id":"JJ0wEMAa0Qg","title":"Dungeons of Galora - A Solo, dungeon crawl, RPG","date":"2026-07-29","views":9661,"topic":1976,"ratio":1.63,"subject":"Dungeons of Galora"},{"id":"r6_PIKzQJ8Q","title":"A Normal Guy Plays Dark Souls - Part 1 - Intro Through Taurus Demon","date":"2026-07-31","views":4162,"topic":1993,"ratio":0.59,"subject":"Dark Souls"},{"id":"GkiVQ_WvpZA","title":"In Ruins: Build a Castle, Ruin a Castle, Make a Dungeon (solo RPG)","date":"2026-08-19","views":14027,"topic":2076,"ratio":3.29,"subject":"In Ruins"},{"id":"fnKAo4k4j0I","title":"Crimson Desert and the Joys of Digital Tourism","date":"2026-08-26","views":28078,"topic":2077,"ratio":4.33,"subject":"Crimson Desert"},{"id":"1GeNGNh50Fw","title":"The Dwarves: Big Box - Review","date":"2026-09-02","views":12155,"topic":2113,"ratio":1.87,"subject":"The Dwarves"},{"id":"MdkVvgET0Wg","title":"Horror on the Orient Express: Board Game - Review","date":"2026-09-06","views":17854,"topic":2139,"ratio":3.26,"subject":"Horror on the Orient Express"},{"id":"1eL6P_PR6FA","title":"Sunrot - The Simplest Game I've ever Played","date":"2026-09-13","views":420258,"topic":2175,"ratio":68.95,"subject":"Sunrot"},{"id":"8tutVKxm8Fk","title":"Essence: Explore - Battle - Trade (Review)","date":"2026-09-20","views":10263,"topic":2224,"ratio":1.66,"subject":"Essence"},{"id":"Ak6bqOmu8ZI","title":"Deep Rock Galactic - Deluxe 2nd Edition (Review)","date":"2026-09-27","views":18537,"topic":2229,"ratio":2.99,"subject":"Deep Rock Galactic"},{"id":"5nA2pvB3qjA","title":"The Witcher: Old World - I should love this game (but I don't!)","date":"2026-09-30","views":19267,"topic":2237,"ratio":3.11,"subject":"The Witcher: Old World"},{"id":"xl-iPpFgCRM","title":"Keeper of the Hidden Treasure: Zombie Game - A Look at the Rarest Dungeon Crawl I Own","date":"2026-10-14","views":17833,"topic":2327,"ratio":2.88,"subject":"Keeper of the Hidden Treasure: Zombie Game"},{"id":"b2SwVLuFsvs","title":"A Look at Camp Grizzley 2nd Edition","date":"2026-10-21","views":13235,"topic":2331,"ratio":2.14,"subject":"Camp Grizzley"},{"id":"OQB6-0dMtGU","title":"Pulp Alley - A Comprehensive Guide to this Great Skirmish Game","date":"2026-11-08","views":10459,"topic":2347,"subject":"Pulp Alley"},{"id":"fhqUam-Uk4Q","title":"Weird, Whimsy, and Wonder - A Solo RPG Tool for Adding Flavor","date":"2026-11-18","views":4747,"topic":2358,"subject":"Weird, Whimsy, and Wonder"},{"id":"zHZPukUkWNs","title":"One Last Fight - An Interesting Hybrid","date":"2026-11-29","views":8255,"topic":2375,"subject":"One Last Fight"},{"id":"j4x0ezHU4xw","title":"Western Legends & Expansions: From the Solo Perspective","date":"2026-12-06","views":7310,"topic":2390,"subject":"Western Legends"},{"id":"TJSto6QzSRk","title":"Sublime Dark - Solo Dungeon Crawl - Overview and Review","date":"2026-12-09","views":15577,"topic":2394,"subject":"Sublime Dark"},{"id":"FTAurI8JWIY","title":"Deluxe Hexploration Toolkit - Inkwell Ideas - Review","date":"2026-12-13","views":24028,"topic":2397,"subject":"Inkwell Ideas"},{"id":"0YGtt91BGSw","title":"Adamastor - Managing the Misery (Review)","date":"2026-12-20","views":3252,"topic":2413,"subject":"Adamastor"}]},"series":[{"series":"A Normal Guy Plays Dark Souls","parts":13,"views":35402,"span":["2026-07-31","2026-10-12"],"first":{"id":"r6_PIKzQJ8Q","title":"A Normal Guy Plays Dark Souls - Part 1 - Intro Through Taurus Demon","date":"2026-07-31","views":4162,"topic":1993,"ratio":0.59}},{"series":"The Sword & Sorcery Saga","parts":2,"views":20696,"span":["2026-01-04","2026-10-18"],"first":{"id":"2JqFe4tSOyk","title":"Top Tier Sword and Sorcery fiction (The Sword and Sorcery Saga continues!)","date":"2026-01-04","views":12396,"topic":1165,"ratio":1.99}},{"series":"The Adventurer Solo Hexcrawl","parts":2,"views":14832,"span":["2026-05-03","2026-05-17"],"first":{"id":"p-Ig77st4KY","title":"The Adventurer: Solo Hexcrawl Review and Game Play","date":"2026-05-03","views":10788,"topic":1574,"ratio":2.02}},{"series":"Skyrim - Heart of the Mountain","parts":2,"views":8201,"span":["2026-09-23","2026-10-03"],"first":{"id":"uyU-yMW5jMg","title":"Skyrim - Let's Play - Heart of the Mountain - Part 1","date":"2026-09-23","views":5087,"topic":2230,"ratio":0.82}}],"records":[{"id":"MOmBOx1LEJU","title":"The Ultimate Guide to Solo Hexcrawls (Solo RPGs and Board Games)","date":"2026-04-26","views":61048,"topic":1557,"ratio":10.87,"label":"Most liked","value":"2,070 likes"},{"id":"fHUOYIXcpuc","title":"Top 10 Dungeon Crawls of All Time (2026 Edition)","date":"2026-11-01","views":98898,"topic":2343,"label":"Most commented","value":"261 comments"},{"id":"JpctKDg71Pg","title":"A Normal Guy Plays Dark Souls - Part 2 - Ringing the First Bell of Awakening","date":"2026-08-03","views":1589,"topic":2017,"ratio":0.25,"label":"Best loved","value":"8.3% of viewers liked it"},{"id":"yJTEsQi0G98","title":"Ranking Every Video Game Console I've Owned","date":"2026-06-14","views":1847,"topic":1768,"ratio":0.3,"label":"Most talked about","value":"a comment for every 39 views"},{"id":"OQB6-0dMtGU","title":"Pulp Alley - A Comprehensive Guide to this Great Skirmish Game","date":"2026-11-08","views":10459,"topic":2347,"label":"Longest","value":"1h 25m"},{"id":"aVKjY_uB3tA","title":"Battletech: Alpha Strike with Aces Co-Op/Solo Rules (Overview)","date":"2026-07-15","views":4119,"topic":1922,"ratio":0.59,"label":"Shortest","value":"9m 01s"}],"rhythm":{"days":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"counts":[7,1,48,1,5,1,50],"share":[0.0619,0.0088,0.4248,0.0088,0.0442,0.0088,0.4425],"before":[0.0671,0.1474,0.2043,0.1138,0.1169,0.0589,0.2917]},"archive":{"posted":1015,"posted_by_month":[36,112,75,115,108,148,107,105,126,69,8,6],"topics_now":1084,"backlog_cleared":"2026-10-09","pending":0,"transcripts":1084,"expeditions":83}};
+const YEAR = {"year":2026,"generated":"2026-12-21","complete":false,"totals":{"this":{"uploads":113,"hours":56,"minutes_median":27,"views":1628422,"likes":43042,"comments":5952,"words":538375},"prev":{"uploads":106,"hours":56,"minutes_median":28,"views":1090967,"likes":48383,"comments":6385,"words":582609}},"channel_views":{"from":"2026-04-09","to":"2026-12-16","start_total":7355037,"end_total":9507606,"gained":2152569,"back_catalogue":{"gained":790923,"videos":984,"earning":175,"top":[{"id":"wSnq-Unha34","title":"It's Fun to Go Alone - Top 10 Solo RPGs","date":"2025-08-03","views":226808,"topic":1214,"ratio":34.25,"gained":101617,"lane":"Solo RPGs"},{"id":"KqZv27fFQlQ","title":"The Top 10 Dungeon Crawls of all Time (2024 edition)","date":"2024-04-14","views":165364,"topic":15,"ratio":26.91,"gained":32486,"lane":"Dungeon crawlers"},{"id":"iYHt1pdScK0","title":"A Beginner's Guide to Solo Role Playing (solo RPGs), by the Dungeon Dive","date":"2022-08-21","views":223668,"topic":19,"ratio":52.7,"gained":25515,"lane":"Solo RPGs"},{"id":"eM2S4pWeczs","title":"A guide to solo, analog, dungeon crawls (solo RPG)","date":"2024-06-19","views":168572,"topic":18,"ratio":23.54,"gained":24504,"lane":"Solo RPGs"},{"id":"kzQhIJnlTsI","title":"Sandbox Generator - a tool worth it's weight in gold (review) (solo RPG)","date":"2023-06-16","views":104950,"topic":1706,"ratio":26.85,"gained":10708,"lane":"Solo RPGs"},{"id":"zceKtRTdgSo","title":"Cartograph Atlas Edition - Game Play and Overview (solo RPG)","date":"2025-07-13","views":22350,"topic":1232,"ratio":4.05,"gained":10579,"lane":"Solo RPGs"},{"id":"7m_UlzkGLlA","title":"A Guide to Solo Analog Horror (Solo RPG)","date":"2024-08-21","views":41390,"topic":31,"ratio":5.53,"gained":9207,"lane":"Solo RPGs"},{"id":"OsN0NNVuu7o","title":"A Guide to Solo RPG Oracles and Generators","date":"2025-02-12","views":27333,"topic":1320,"ratio":4.15,"gained":8714,"lane":"Solo RPGs"}]}},"spotlight":{"id":"1eL6P_PR6FA","title":"Sunrot - The Simplest Game I've ever Played","date":"2026-09-13","views":420258,"topic":2175,"ratio":68.95,"rank_views":1,"rank_ratio":1,"runner_up":{"id":"wSnq-Unha34","title":"It's Fun to Go Alone - Top 10 Solo RPGs","date":"2025-08-03","views":226808,"topic":1214,"ratio":34.25},"likes":3155,"comments":223,"day7":140577,"day30":240014,"curve":[{"date":"2026-09-15","views":40127},{"date":"2026-09-16","views":82245},{"date":"2026-09-17","views":114039},{"date":"2026-09-18","views":128566},{"date":"2026-09-19","views":139316},{"date":"2026-09-20","views":140577},{"date":"2026-09-21","views":150155},{"date":"2026-09-22","views":154651},{"date":"2026-09-23","views":160392},{"date":"2026-09-24","views":168015},{"date":"2026-09-25","views":175850},{"date":"2026-09-26","views":181965},{"date":"2026-09-27","views":188077},{"date":"2026-09-28","views":192584},{"date":"2026-09-29","views":196986},{"date":"2026-09-30","views":203860},{"date":"2026-10-01","views":205307},{"date":"2026-10-02","views":210269},{"date":"2026-10-03","views":210963},{"date":"2026-10-04","views":214012},{"date":"2026-10-05","views":217448},{"date":"2026-10-06","views":221344},{"date":"2026-10-07","views":223972},{"date":"2026-10-08","views":226374},{"date":"2026-10-09","views":228555},{"date":"2026-10-10","views":231099},{"date":"2026-10-11","views":233393},{"date":"2026-10-12","views":236311},{"date":"2026-10-13","views":240014},{"date":"2026-10-14","views":240545},{"date":"2026-10-15","views":242040},{"date":"2026-10-16","views":243433},{"date":"2026-10-17","views":244230},{"date":"2026-10-18","views":245134},{"date":"2026-10-19","views":245867},{"date":"2026-10-20","views":246792},{"date":"2026-10-21","views":247648},{"date":"2026-10-22","views":248524},{"date":"2026-10-23","views":249526},{"date":"2026-10-24","views":250528},{"date":"2026-10-25","views":251734},{"date":"2026-10-26","views":253563},{"date":"2026-10-27","views":256166},{"date":"2026-10-28","views":258543},{"date":"2026-10-29","views":260882},{"date":"2026-10-30","views":262927},{"date":"2026-10-31","views":265341},{"date":"2026-11-01","views":267758},{"date":"2026-11-02","views":269886},{"date":"2026-11-03","views":272537},{"date":"2026-11-04","views":275824},{"date":"2026-11-05","views":279782},{"date":"2026-11-06","views":283269},{"date":"2026-11-07","views":285956},{"date":"2026-11-08","views":289248},{"date":"2026-11-09","views":293055},{"date":"2026-11-10","views":297658},{"date":"2026-11-11","views":301743},{"date":"2026-11-12","views":306498},{"date":"2026-11-13","views":312145},{"date":"2026-11-14","views":316100},{"date":"2026-11-15","views":319883},{"date":"2026-11-16","views":323588},{"date":"2026-11-17","views":327446},{"date":"2026-11-18","views":331659},{"date":"2026-11-19","views":335954},{"date":"2026-11-20","views":339429},{"date":"2026-11-21","views":341680},{"date":"2026-11-22","views":343470},{"date":"2026-11-23","views":345699},{"date":"2026-11-24","views":348058},{"date":"2026-11-25","views":350550},{"date":"2026-11-26","views":353661},{"date":"2026-11-27","views":356452},{"date":"2026-11-28","views":359332},{"date":"2026-11-29","views":362040},{"date":"2026-11-30","views":364515},{"date":"2026-12-01","views":366994},{"date":"2026-12-02","views":369393},{"date":"2026-12-03","views":372167},{"date":"2026-12-04","views":374636},{"date":"2026-12-05","views":377818},{"date":"2026-12-06","views":381155},{"date":"2026-12-07","views":384871},{"date":"2026-12-08","views":388295},{"date":"2026-12-09","views":392494},{"date":"2026-12-10","views":396401},{"date":"2026-12-11","views":400010},{"date":"2026-12-18","views":412001}]},"top":[{"id":"1eL6P_PR6FA","title":"Sunrot - The Simplest Game I've ever Played","date":"2026-09-13","views":420258,"topic":2175,"ratio":68.95,"day7":140577,"day30":240014,"age":99,"lane":"Group RPGs"},{"id":"fHUOYIXcpuc","title":"Top 10 Dungeon Crawls of All Time (2026 Edition)","date":"2026-11-01","views":98898,"topic":2343,"day7":61495,"day30":85522,"age":50,"lane":"Dungeon crawlers"},{"id":"MOmBOx1LEJU","title":"The Ultimate Guide to Solo Hexcrawls (Solo RPGs and Board Games)","date":"2026-04-26","views":61048,"topic":1557,"ratio":10.87,"day7":16529,"day30":25976,"age":239,"lane":"Solo RPGs"},{"id":"QQh0twun7tg","title":"Book of Dungeon - An Activity Book for Dungeon Crawlers","date":"2026-03-01","views":54386,"topic":1342,"ratio":7.82,"day7":null,"day30":null,"age":295,"lane":"Gamebooks"},{"id":"ZDmKI7YRHkk","title":"Top 10 Adventure Games of All Time (2026 edition)","date":"2026-10-25","views":46769,"topic":2334,"day7":34922,"day30":44184,"age":57,"lane":"Adventure games"},{"id":"svTgRSTyypU","title":"Valpiedra - Diablo Meets Darkest Dungeon (Review)","date":"2026-02-04","views":32556,"topic":1246,"ratio":4.05,"day7":null,"day30":null,"age":320,"lane":"Dungeon crawlers"},{"id":"pCghepSi0M8","title":"Arkham Horror 2nd Edition - Remastered - My Thoughts","date":"2026-08-05","views":32040,"topic":2018,"ratio":6.19,"day7":13809,"day30":15953,"age":138,"lane":"Adventure games"},{"id":"fnKAo4k4j0I","title":"Crimson Desert and the Joys of Digital Tourism","date":"2026-08-26","views":28078,"topic":2077,"ratio":4.33,"day7":20724,"day30":27521,"age":117,"lane":"Video games"},{"id":"UyFtwB6-RNs","title":"13 Great Games You Can Buy Right Now!*","date":"2026-11-15","views":26853,"topic":2354,"day7":21352,"day30":26541,"age":36,"lane":"Adventure games"},{"id":"FTAurI8JWIY","title":"Deluxe Hexploration Toolkit - Inkwell Ideas - Review","date":"2026-12-13","views":24028,"topic":2397,"day7":23735,"day30":null,"age":8,"lane":"Adventure games"}],"months":[{"month":1,"uploads":8,"lanes":{"books-screen":2,"other":2,"adventure-game":2,"videogame":1,"dungeon-crawler":1},"top":{"id":"dHJbG72Itp8","title":"Warhammer Quest: Darkwater - Review","date":"2026-01-18","views":18859,"topic":1157,"ratio":2.83}},{"month":2,"uploads":8,"lanes":{"videogame":1,"dungeon-crawler":2,"adventure-game":3,"solo-rpg":2},"top":{"id":"svTgRSTyypU","title":"Valpiedra - Diablo Meets Darkest Dungeon (Review)","date":"2026-02-04","views":32556,"topic":1246,"ratio":4.05}},{"month":3,"uploads":9,"lanes":{"solo-rpg":1,"other":2,"adventure-game":2,"videogame":1,"dungeon-crawler":2,"group-rpg":1},"top":{"id":"QQh0twun7tg","title":"Book of Dungeon - An Activity Book for Dungeon Crawlers","date":"2026-03-01","views":54386,"topic":1342,"ratio":7.82}},{"month":4,"uploads":9,"lanes":{"dungeon-crawler":1,"wargame":1,"books-screen":1,"solo-rpg":3,"adventure-game":2,"videogame":1},"top":{"id":"MOmBOx1LEJU","title":"The Ultimate Guide to Solo Hexcrawls (Solo RPGs and Board Games)","date":"2026-04-26","views":61048,"topic":1557,"ratio":10.87}},{"month":5,"uploads":9,"lanes":{"solo-rpg":5,"adventure-game":1,"dungeon-crawler":2,"other":1},"top":{"id":"mOqGGh-ot08","title":"Tomb Raider: The Crypt of Chronos - I LOVE This Game (Review)","date":"2026-05-31","views":15874,"topic":1698,"ratio":2.77}},{"month":6,"uploads":8,"lanes":{"adventure-game":3,"other":3,"videogame":1,"solo-rpg":1},"top":{"id":"IM0HdpgIDq8","title":"Why I Love A Touch of Evil: The Supernatural Game (Updated Review 2026)","date":"2026-06-17","views":13626,"topic":1781,"ratio":2.38}},{"month":7,"uploads":10,"lanes":{"adventure-game":2,"dungeon-crawler":3,"solo-rpg":3,"wargame":1,"videogame":1},"top":{"id":"NEahGL5R0HI","title":"Astroprisma - One Book Solution for Great Sci-Fi Solo Roleplaying (Solo RPG)","date":"2026-07-12","views":19125,"topic":1919,"ratio":3.34}},{"month":8,"uploads":13,"lanes":{"solo-rpg":2,"videogame":5,"adventure-game":2,"dungeon-crawler":4},"top":{"id":"pCghepSi0M8","title":"Arkham Horror 2nd Edition - Remastered - My Thoughts","date":"2026-08-05","views":32040,"topic":2018,"ratio":6.19}},{"month":9,"uploads":14,"lanes":{"videogame":7,"adventure-game":5,"group-rpg":1,"dungeon-crawler":1},"top":{"id":"1eL6P_PR6FA","title":"Sunrot - The Simplest Game I've ever Played","date":"2026-09-13","views":420258,"topic":2175,"ratio":68.95}},{"month":10,"uploads":11,"lanes":{"videogame":4,"adventure-game":3,"dungeon-crawler":2,"books-screen":1,"solo-rpg":1},"top":{"id":"ZDmKI7YRHkk","title":"Top 10 Adventure Games of All Time (2026 edition)","date":"2026-10-25","views":46769,"topic":2334}},{"month":11,"uploads":8,"lanes":{"dungeon-crawler":3,"wargame":1,"adventure-game":3,"solo-rpg":1},"top":{"id":"fHUOYIXcpuc","title":"Top 10 Dungeon Crawls of All Time (2026 Edition)","date":"2026-11-01","views":98898,"topic":2343}},{"month":12,"uploads":6,"lanes":{"videogame":1,"other":2,"dungeon-crawler":1,"adventure-game":2},"top":{"id":"FTAurI8JWIY","title":"Deluxe Hexploration Toolkit - Inkwell Ideas - Review","date":"2026-12-13","views":24028,"topic":2397}}],"lanes":[{"key":"dungeon-crawler","label":"Dungeon crawlers","count":22,"share":0.1947,"before":0.3415},{"key":"adventure-game","label":"Adventure games","count":30,"share":0.2655,"before":0.2561},{"key":"solo-rpg","label":"Solo RPGs & gamebooks","count":19,"share":0.1681,"before":0.1697},{"key":"group-rpg","label":"Group RPGs","count":2,"share":0.0177,"before":0.0264},{"key":"wargame","label":"Wargames & skirmish","count":3,"share":0.0265,"before":0.0132},{"key":"videogame","label":"Video games","count":23,"share":0.2035,"before":0.0122},{"key":"books-screen","label":"Books & screen","count":4,"share":0.0354,"before":0.0722},{"key":"other","label":"Other board games & hobby","count":10,"share":0.0885,"before":0.1087}],"formats":[{"key":"review","label":"Reviews","count":44,"share":0.3894,"before":0.3232},{"key":"first-look","label":"First looks","count":25,"share":0.2212,"before":0.2785},{"key":"playthrough","label":"Playthroughs","count":18,"share":0.1593,"before":0.1006},{"key":"discussion","label":"Discussions","count":8,"share":0.0708,"before":0.1057},{"key":"top-list","label":"Top lists","count":9,"share":0.0796,"before":0.0508},{"key":"guide","label":"Guides","count":7,"share":0.0619,"before":0.0488},{"key":"crowdfund","label":"Crowdfund previews","count":2,"share":0.0177,"before":0.0295},{"key":"other","label":"Interviews & channel","count":0,"share":0.0,"before":0.063}],"subjects":{"top":[{"name":"Dark Souls","count":13},{"name":"Pauper's Ladder","count":3},{"name":"Queen's Domain","count":2},{"name":"Arkham Horror","count":2},{"name":"Mini Rogue","count":2},{"name":"Dungeon Degenerates","count":2},{"name":"The Adventurer","count":2},{"name":"Tomb Raider: The Crypt of Chronos","count":2},{"name":"Astroprisma","count":2},{"name":"Crimson Desert","count":2},{"name":"Skyrim","count":2},{"name":"Deep Rock Galactic","count":2}],"distinct":69},"series":[{"series":"A Normal Guy Plays Dark Souls","parts":13,"views":35402,"span":["2026-07-31","2026-10-12"],"first":{"id":"r6_PIKzQJ8Q","title":"A Normal Guy Plays Dark Souls - Part 1 - Intro Through Taurus Demon","date":"2026-07-31","views":4162,"topic":1993,"ratio":0.59}},{"series":"The Sword & Sorcery Saga","parts":2,"views":20696,"span":["2026-01-04","2026-10-18"],"first":{"id":"2JqFe4tSOyk","title":"Top Tier Sword and Sorcery fiction (The Sword and Sorcery Saga continues!)","date":"2026-01-04","views":12396,"topic":1165,"ratio":1.99}},{"series":"The Adventurer Solo Hexcrawl","parts":2,"views":14832,"span":["2026-05-03","2026-05-17"],"first":{"id":"p-Ig77st4KY","title":"The Adventurer: Solo Hexcrawl Review and Game Play","date":"2026-05-03","views":10788,"topic":1574,"ratio":2.02}},{"series":"Skyrim - Heart of the Mountain","parts":2,"views":8201,"span":["2026-09-23","2026-10-03"],"first":{"id":"uyU-yMW5jMg","title":"Skyrim - Let's Play - Heart of the Mountain - Part 1","date":"2026-09-23","views":5087,"topic":2230,"ratio":0.82}}],"records":[{"id":"1eL6P_PR6FA","title":"Sunrot - The Simplest Game I've ever Played","date":"2026-09-13","views":420258,"topic":2175,"ratio":68.95,"label":"Most liked","value":"3,155 likes"},{"id":"fHUOYIXcpuc","title":"Top 10 Dungeon Crawls of All Time (2026 Edition)","date":"2026-11-01","views":98898,"topic":2343,"label":"Most commented","value":"261 comments"},{"id":"JpctKDg71Pg","title":"A Normal Guy Plays Dark Souls - Part 2 - Ringing the First Bell of Awakening","date":"2026-08-03","views":1589,"topic":2017,"ratio":0.25,"label":"Best loved","value":"liked 1.5\u00d7 as often as nearby uploads"},{"id":"xZIOdejjTlg","title":"The Best Horror Fiction (According to the Dungeon Dive)","date":"2026-04-08","views":3411,"topic":1495,"ratio":0.55,"label":"Most talked about","value":"3.7\u00d7 the comment rate of nearby uploads"},{"id":"OQB6-0dMtGU","title":"Pulp Alley - A Comprehensive Guide to this Great Skirmish Game","date":"2026-11-08","views":10459,"topic":2347,"label":"Longest","value":"1h 25m"},{"id":"aVKjY_uB3tA","title":"Battletech: Alpha Strike with Aces Co-Op/Solo Rules (Overview)","date":"2026-07-15","views":4119,"topic":1922,"ratio":0.59,"label":"Shortest","value":"9m 01s"}],"videogames":{"years":[2017,2018,2019,2020,2021,2022,2023,2024,2025,2026],"counts":[0,0,0,0,0,4,0,2,6,23],"this":23,"before":12},"love":{"count":601,"minutes":5.5,"record":true},"notes":{"spotlight_origin":{"video":{"id":"1eL6P_PR6FA","title":"Sunrot - The Simplest Game I've ever Played","date":"2026-09-13","views":420258,"topic":2175,"ratio":68.95},"source":{"id":"hVVP3uqEbXg","title":"Ten Tabletop Games for fans of Dark Souls","date":"2026-08-09","views":10404,"topic":2033,"ratio":2.36},"text":"It started with a viewer. Daniel had never heard of Sunrot until someone mentioned it in a comment on","after":"Five weeks later he reviewed it."},"top_lists":{"since":2024,"intro":"Daniel redid both of his all-time Top 10s this autumn, the first time since 2024. For the dungeon crawls he only considered games he had played in the last two years.","follow_up":{"video":{"id":"Gf_f0aCIBYM","title":"Where's Game X? A Top 10 Discussion","date":"2026-11-11","views":14355,"topic":2351},"text":"He talks through what fell off, and why, in"},"lists":[{"title":"Adventure games","video":{"id":"ZDmKI7YRHkk","title":"Top 10 Adventure Games of All Time (2026 edition)","date":"2026-10-25","views":46769,"topic":2334},"previous":{"id":"nMQCA_C9zoQ","title":"Top 10 Adventure Board Games - 2024 edition","date":"2024-06-09","views":108064,"topic":20,"ratio":13.92},"now":[{"name":"Arkham Horror (2nd edition)","was":7},{"name":"Pauper's Ladder","was":1},{"name":"Vantage","was":null},{"name":"A Touch of Evil","was":3},{"name":"Dark Venture (2nd edition)","was":null},{"name":"Fallen Land (2nd edition)","was":2},{"name":"Darkest Night (2nd edition)","was":null},{"name":"Dungeon Degenerates","was":8},{"name":"HEXplore It: Valley of the Dead King","was":5},{"name":"Star Wars: Outer Rim","was":null}],"note":"Daniel helped design the solo rules in Dark Venture's second edition.","dropped":[{"name":"Sleeping Gods","was":4},{"name":"Albion's Legacy","was":6},{"name":"Runebound (2nd edition)","was":9},{"name":"Lands of Galzyr","was":10}]},{"title":"Dungeon crawls","video":{"id":"fHUOYIXcpuc","title":"Top 10 Dungeon Crawls of All Time (2026 Edition)","date":"2026-11-01","views":98898,"topic":2343},"previous":{"id":"KqZv27fFQlQ","title":"The Top 10 Dungeon Crawls of all Time (2024 edition)","date":"2024-04-14","views":165364,"topic":15,"ratio":26.91},"now":[{"name":"Secrets of the Lost Tomb","was":1},{"name":"Forgotten Depths","was":null},{"name":"Quest for the Lost Pixel","was":2},{"name":"Stalagbite","was":null},{"name":"Mansions of Madness (2nd edition)","was":5},{"name":"Mini Rogue","was":null},{"name":"Machina Arcana","was":8},{"name":"Warhammer Quest (1995)","was":6},{"name":"DungeonQuest","was":4},{"name":"HeroQuest (with Axiom Quest)","was":null}],"note":"HeroQuest makes the list \u201conly with\u201d its Axiom Quest expansion.","dropped":[{"name":"Warhammer Quest: Silver Tower","was":3},{"name":"Iron Helm","was":7},{"name":"Rogue Dungeon","was":9},{"name":"Dungeon Crusade","was":10}]}]},"community":{"story":{"title":"A forum post became a review","video":{"id":"0YGtt91BGSw","title":"Adamastor - Managing the Misery (Review)","date":"2026-12-20","views":3252,"topic":2413},"post":"https://dungeondive.quest/t/119/987","text":"On 23 November a forum member shared their first game of Adamastor in \u201cWhat's on your table?\u201d. Daniel picked up a copy, and his review went up on 20 December.","quote":"I saw someone post about this game on the Dungeon Dive forums"},"as_of":"2026-12-22","topics":[{"id":1336,"title":"DIY Books, Cards, Papercraft, Game Components, Etc","posts":87,"likes":168},{"id":1433,"title":"Shadows of Brimstone discussion","posts":48,"likes":53},{"id":2333,"title":"Space Kraken: explanation, thoughts and sessions","posts":28,"likes":28},{"id":1721,"title":"Ziggurat is ready for a blind playtest","posts":27,"likes":37},{"id":1384,"title":"MetroidVania games","posts":18,"likes":35},{"id":1246,"title":"Valpiedra review: the busiest thread for a 2026 video","posts":8,"likes":12}]},"videogames":{"video":{"id":"bQrjspu4mSo","title":"A Normal Guy Plays Dark Souls - Part 11 - They Kicked my Butt","date":"2026-10-02","views":3752,"topic":2263,"ratio":0.49},"text":"Thirteen of them are A Normal Guy Plays Dark Souls. In part 11 Daniel drops to 86 words a minute, about half his usual review pace. The title explains why:"},"debuts":[{"name":"Keeper of the Hidden Treasure","video":{"id":"xl-iPpFgCRM","title":"Keeper of the Hidden Treasure: Zombie Game - A Look at the Rarest Dungeon Crawl I Own","date":"2026-10-14","views":17833,"topic":2327,"ratio":2.88},"text":"A Japanese zombie game from around 1984, and \u201cprobably the rarest board game I own.\u201d"},{"name":"Book of Dungeon","video":{"id":"QQh0twun7tg","title":"Book of Dungeon - An Activity Book for Dungeon Crawlers","date":"2026-03-01","views":54386,"topic":1342,"ratio":7.82},"text":"\u201cKind of like an activity book for grownup nerds.\u201d"},{"name":"Astroprisma","video":{"id":"NEahGL5R0HI","title":"Astroprisma - One Book Solution for Great Sci-Fi Solo Roleplaying (Solo RPG)","date":"2026-07-12","views":19125,"topic":1919,"ratio":3.34},"text":"A science fiction solo RPG with everything \u201cyou could possibly want or need in a single book.\u201d"},{"name":"Stonesaga","video":{"id":"_ALc4VJkpjA","title":"Stonesaga - A Triumph of the Modern Adventure Game (Review)","date":"2026-04-19","views":15082,"topic":1550,"ratio":2.69},"text":"Daniel threw away a first version of over an hour and a half and started again, because the game \u201cdeserves that kind of love.\u201d"},{"name":"Storyfold: Wildwoods","video":{"id":"pTqxjQV_PYU","title":"Storyfold: Wildwoods - Solo, Narrative Card Game (Review)","date":"2026-03-08","views":11321,"topic":1343,"ratio":1.78},"text":"\u201cA wonderful little solo card game with a pretty engaging and interesting story.\u201d"}],"moments":[{"title":"The first Golden Torch","video":{"id":"WYGsRorORyI","title":"Games of the Year - 2025 - Introducing the Dungeon Dive Golden Torch Award","date":"2026-01-11","views":17018,"topic":1167,"ratio":2.55},"text":"Daniel launched the Dungeon Dive Golden Torch Award in January. Vantage won the first one."},{"title":"Was he wrong?","video":{"id":"Kh_0ICA5cfg","title":"A New Look at Vantage: Was I Wrong?","date":"2026-05-10","views":7422,"topic":1619,"ratio":1.56},"text":"In May he went back to check whether Vantage really was a masterpiece. The answer to \u201cwas I wrong?\u201d was \u201ca resounding no.\u201d"},{"title":"He hated it, then bought it twice","video":{"id":"fnKAo4k4j0I","title":"Crimson Desert and the Joys of Digital Tourism","date":"2026-08-26","views":28078,"topic":2077,"ratio":4.33},"text":"On Crimson Desert: \u201cthis is like a game that I did not like at all and I bought it twice.\u201d"},{"title":"Video number 1,000","video":{"id":"dA0DwmLmQ9s","title":"Mini Rogue - Revisiting this Solo Dungeon Crawl in 2026","date":"2026-02-25","views":10068,"topic":1323,"ratio":1.45},"text":"The channel's 1,000th video arrived on 25 February: a return to Mini Rogue."},{"title":"The Halloween greeting","video":{"id":"d-624iToYr4","title":"Spooky Solo RPGs to Play in the Dark","date":"2026-10-28","views":10272,"topic":2340},"text":"\u201cHey ghouls and boils, welcome back to the Dungeon Dive.\u201d"}]},"archive":{"posted":1015,"topics_now":1084,"backlog_cleared":"2026-10-09","pending":0,"transcripts":1084}};
 // @year-data-end
 
 const Y = YEAR;
@@ -315,15 +312,17 @@ const empty = (el, msg) => { el.innerHTML = '<div class="empty">' + esc(msg || '
 const ratioText = r => (r >= 10 ? Math.round(r) : r.toFixed(1)) + '×';
 
 const LANES = (Y.lanes || []).map((l, i) => ({ ...l, color: SLOTS[i] }));
+const laneColor = Object.fromEntries(LANES.map(l => [l.key, l.color]));
 const yr = Y.year, prevYr = Y.year - 1;
 const T = (Y.totals || {}).this || {}, P = (Y.totals || {}).prev;
+const N = Y.notes || {};
+const show = id => { document.getElementById(id).hidden = false; };
 
 // ── Hero, lede, totals ──
 (() => {
   document.getElementById('heroTitle').textContent = 'The Dungeon Dive: ' + yr + ' in review';
   document.title = yr + ' in Review — Dungeon Dive Video Archive';
-  document.getElementById('heroSub').textContent = (Y.complete ? 'The full year' : 'The year so far, to ' + longDate(Y.generated) + ' · rebuilt nightly until the year closes') +
-    ' · every video links to its forum topic';
+  document.getElementById('heroSub').textContent = (Y.complete ? 'The full year' : 'The year so far, to ' + longDate(Y.generated) + ' · rebuilt nightly until the year closes');
   const s = Y.spotlight, cv = Y.channel_views, a = Y.archive || {};
   const bits = [];
   bits.push('Daniel published <b>' + plural(T.uploads, 'video') + '</b> in ' + yr + ' — ' + num(T.hours) + ' hours of footage' +
@@ -364,7 +363,12 @@ const T = (Y.totals || {}).this || {}, P = (Y.totals || {}).prev;
     (s.topic ? '<a class="forum" href="https://dungeondive.quest/t/' + s.topic + '" target="_blank" rel="noopener">discuss on the forum ↗</a>' : '') +
     '<div class="big">' + num(s.views) + '</div><div class="muted" style="font-size:13px">views and counting</div>' +
     '<ul class="facts">' + facts.map(f => '<li>' + f + '</li>').join('') + '</ul></div>' +
-    '<div><div class="card-title">Views since launch</div><div class="chart h-260"><canvas id="spotChart"></canvas></div></div>';
+    '<div><div class="card-title">Views since the first count</div><div class="chart h-260"><canvas id="spotChart"></canvas></div></div>';
+  const o = N.spotlight_origin;
+  if (o && o.video.id === s.id) {
+    document.getElementById('origin').innerHTML = esc(o.text) + ' ' + vlink(o.source) + '. ' + esc(o.after);
+    show('origin');
+  }
   const curve = s.curve || [];
   if (curve.length < 2) return;
   new Chart(document.getElementById('spotChart'), {
@@ -378,21 +382,56 @@ const T = (Y.totals || {}).this || {}, P = (Y.totals || {}).prev;
   });
 })();
 
-// ── Top 10, breakouts, fast starts ──
+// ── Top 10 changes, community, video games, moments (stories from year_review_notes.json) ──
+(() => {
+  const tl = N.top_lists;
+  if (tl) {
+    show('topListsSec');
+    document.getElementById('topListsIntro').innerHTML = esc(tl.intro) + (tl.follow_up ? ' ' + esc(tl.follow_up.text) + ' ' + vlink(tl.follow_up.video) + '.' : '');
+    const move = (was, pos) => was == null ? '<span class="move new">new</span>' : '<span class="move">' +
+      (was === pos ? 'same' : (was > pos ? '▲' : '▼') + ' from #' + was) + '</span>';
+    document.getElementById('topLists').innerHTML = tl.lists.map(l => '<div class="card"><div class="card-title">' + esc(l.title) + '</div><div class="card-sub">' + vlink(l.video) + '</div><ol class="t10">' +
+      l.now.map((g, i) => '<li' + (i ? '' : ' class="first"') + '><span class="pos">' + (i + 1) + '</span><span class="g">' + esc(g.name) + '</span>' + move(g.was, i + 1) + '</li>').join('') + '</ol>' +
+      '<p class="note">Off the list since ' + tl.since + ': ' + l.dropped.map(g => esc(g.name) + ' (was #' + g.was + ')').join(', ') + '.' + (l.note ? '<br>' + esc(l.note) : '') + '</p></div>').join('');
+  }
+  const c = N.community;
+  if (c) {
+    show('communitySec');
+    document.getElementById('story').innerHTML = '<h3>' + esc(c.story.title) + '</h3><p>' + esc(c.story.text) + '</p><blockquote>“' + esc(c.story.quote) + '”</blockquote><p>' + vlink(c.story.video) +
+      '<br><a class="vlink" href="' + esc(c.story.post) + '" target="_blank" rel="noopener">Read the post that started it</a></p>';
+    document.getElementById('threadsSub').textContent = 'Counts as of ' + longDate(c.as_of) + '.';
+    document.getElementById('threads').innerHTML = c.topics.map(t => '<li><div class="t"><a class="vlink" href="https://dungeondive.quest/t/' + t.id + '" target="_blank" rel="noopener">' + esc(t.title) +
+      '</a></div><div class="m">' + plural(t.posts, 'post') + ' · ' + plural(t.likes, 'like') + '</div></li>').join('');
+  }
+  const g = Y.videogames;
+  if (!g || !g.this) document.getElementById('gamesSec').hidden = true;
+  else {
+    if (g.this > g.before) document.getElementById('gamesHead').textContent = 'The year of the video game';
+    document.getElementById('gamesText').innerHTML = 'Daniel made ' + plural(g.this, 'video game video') + ' in ' + yr + ', against ' + g.before + ' in all the years before.' +
+      (N.videogames ? ' ' + esc(N.videogames.text) + ' ' + vlink(N.videogames.video) : '');
+    new Chart(document.getElementById('gamesChart'), {
+      type: 'bar',
+      data: { labels: g.years, datasets: [{ data: g.counts, backgroundColor: g.years.map(y => y === yr ? laneColor.videogame : C.neutral), maxBarThickness: 44 }] },
+      options: { scales: { x: { grid: { display: false } }, y: { grid: { color: C.grid }, ticks: { precision: 0 } } },
+        plugins: { tooltip: { callbacks: { label: i => plural(i.raw, 'upload') } } } },
+    });
+  }
+  const cards = (N.moments || []).map(m => '<div class="record"><div class="label">' + esc(m.title) + '</div><div class="text">' + esc(m.text) + '</div><div class="vid">' + vlink(m.video, 90) + '</div></div>');
+  if (Y.love) cards.push('<div class="record"><div class="label">“I love…”</div><div class="value">' + num(Y.love.count) + ' times</div><div class="text">Daniel said “I love” about once every ' + Y.love.minutes + ' minutes' +
+    (Y.love.record ? ', his highest rate in any year so far' : '') + '.</div></div>');
+  if (cards.length) { show('momentsSec'); document.getElementById('moments').innerHTML = cards.join(''); }
+  if ((N.debuts || []).length) {
+    show('debutsBox');
+    document.getElementById('debuts').innerHTML = N.debuts.map(d => '<li><div class="t"><b>' + esc(d.name) + '</b> · ' + esc(d.text) + '<div class="sub">' + vlink(d.video, 60) + '</div></div></li>').join('');
+  }
+})();
+
+// ── Most watched ──
 (() => {
   const top = document.getElementById('top'); const rows = Y.top || [];
-  if (!rows.length) empty(top); else top.innerHTML = rows.map(v => '<li><div>' + vlink(v, 90) + '<div class="sub">' + esc(v.lane) + ' · ' + longDate(v.date) + '</div></div>' +
-    '<div class="m"><span class="v">' + compact(v.views) + '</span><span class="s">' +
-    (v.day30 ? compact(v.day30) + ' at 30 days' : v.age < 30 ? v.age + ' days old' : 'before the history began') + '</span></div></li>').join('');
-
-  const br = document.getElementById('breakouts'); const b = Y.breakouts || [];
-  if (!b.length) empty(br); else br.innerHTML = b.map(v => '<li><div>' + vlink(v, 70) + '<div class="sub">' + esc(v.lane) + ' · ' + compact(v.views) + ' views</div></div>' +
-    '<div class="m"><span class="v">' + ratioText(v.ratio) + '</span><span class="s">nearby uploads</span></div></li>').join('');
-
-  const f = Y.fast_starts || {}; const fs = document.getElementById('fast');
-  document.getElementById('fastSub').textContent = 'Views in the first seven days, from the daily history (' + plural(f.measured || 0, 'upload') + ' since April). The typical ' + yr + ' upload drew ' + compact(f.median_day7) + '.';
-  if (!(f.items || []).length) empty(fs); else fs.innerHTML = f.items.map(v => '<li><div>' + vlink(v, 70) + '<div class="sub">' + longDate(v.date) + '</div></div>' +
-    '<div class="m"><span class="v">' + compact(v.day7) + '</span><span class="s">' + (f.median_day7 ? Math.round(v.day7 / f.median_day7) + '× typical' : '') + '</span></div></li>').join('');
+  if (!rows.length) return empty(top);
+  top.innerHTML = rows.map(v => '<li><div>' + vlink(v, 90) + '<div class="sub">' + esc(v.lane) + ' · ' + longDate(v.date) + '</div></div>' +
+    '<div class="m"><span class="v">' + compact(v.views) + '</span><span class="s">' + (v.ratio ? ratioText(v.ratio) + ' nearby uploads' : 'too new to compare') + '</span></div></li>').join('');
 })();
 
 // ── Month by month ──
@@ -433,32 +472,16 @@ pairedBars('formatBars', (Y.formats || []).map((r, i) => ({ ...r, color: SLOTS[i
     up.label + ' grew the most, up ' + Math.round((up.share - up.before) * 100) + ' points.';
 })();
 
-// ── Subjects, series, rhythm ──
+// ── Subjects, series ──
 (() => {
   const s = Y.subjects || {}; const el = document.getElementById('subjects');
-  document.getElementById('subjectsSub').textContent = plural(s.distinct || 0, 'different subject') + ' — games, books and shows — covered this year. The ones that got more than one video:';
+  document.getElementById('subjectsSub').textContent = plural(s.distinct || 0, 'different subject') + ' — games, books and shows — covered this year. These got more than one video:';
   if (!(s.top || []).length) empty(el, 'No subject got more than one video'); else
     el.innerHTML = s.top.map(r => '<li><div class="t">' + esc(r.name) + '</div><div class="m">' + plural(r.count, 'video') + '</div></li>').join('');
-  document.getElementById('newHead').textContent = 'New to the channel · ' + num(s.new_count || 0);
-  document.getElementById('newSubjects').innerHTML = (s.new || []).map(v => '<a class="chip" href="' + yt(v.id) + '" target="_blank" rel="noopener" title="' + esc(v.title) + ' · ' + esc(v.date) + '">' + esc(v.subject) + '</a>').join('');
-
   const sr = document.getElementById('series'); const rows = Y.series || [];
   if (!rows.length) empty(sr); else sr.innerHTML = rows.map(r => '<li><div class="t">' + esc(r.series) + '<div class="sub">' + longDate(r.span[0]) + (r.span[1] !== r.span[0] ? ' – ' + longDate(r.span[1]) : '') +
     ' · starts with ' + vlink(r.first, 44) + '</div></div><div class="m">' + r.parts + ' parts · ' + compact(r.views) + '</div></li>').join('');
 
-  const rh = Y.rhythm; if (!rh) return;
-  const order = rh.counts.map((n, i) => [n, i]).sort((a, b) => b[0] - a[0]);
-  const two = order[0][0] + order[1][0];
-  document.getElementById('rhythmSub').textContent = rh.days[order[0][1]] + 'days and ' + rh.days[order[1][1]] + 'days carried ' + two + ' of ' + T.uploads +
-    ' uploads (' + Math.round(two / T.uploads * 100) + '%). Grey shows the share in earlier years.';
-  new Chart(document.getElementById('rhythmChart'), {
-    type: 'bar',
-    data: { labels: rh.days, datasets: [
-      { label: String(yr), data: rh.share.map(x => x * 100), backgroundColor: C.gold, maxBarThickness: 22 },
-      { label: 'Earlier years', data: rh.before.map(x => x * 100), backgroundColor: C.neutral, maxBarThickness: 22 }] },
-    options: { scales: { x: { grid: { display: false } }, y: { grid: { color: C.grid }, ticks: { callback: v => v + '%' } } },
-      plugins: { tooltip: { callbacks: { label: i => i.dataset.label + ': ' + Math.round(i.raw) + '% of uploads' + (i.datasetIndex === 0 ? ' (' + rh.counts[i.dataIndex] + ')' : '') } } } },
-  });
 })();
 
 // ── Records ──
@@ -469,47 +492,19 @@ pairedBars('formatBars', (Y.formats || []).map((r, i) => ({ ...r, color: SLOTS[i
     '</div><div class="vid">' + vlink(r, 90) + '</div><div class="when">' + longDate(r.date) + '</div></div>').join('');
 })();
 
-// ── Whole channel ──
+// ── Back catalogue, archive ──
 (() => {
   const cv = Y.channel_views;
-  const intro = document.getElementById('channelIntro');
-  if (!cv) { intro.textContent = 'The view history does not cover enough of this year yet.'; return; }
-  const bc = cv.back_catalogue;
-  intro.textContent = 'From ' + longDate(cv.from) + ' (when the view history begins) to ' + longDate(cv.to) + ', the channel went from ' + compact(cv.start_total) + ' to ' +
-    compact(cv.end_total) + ' views. ' + Math.round(bc.gained / cv.gained * 100) + '% of that came from videos published before ' + yr + '.';
-  const pd = cv.per_day || [];
-  new Chart(document.getElementById('perDayChart'), {
-    type: 'line',
-    data: { labels: pd.map(p => p.date), datasets: [{ data: pd.map(p => p.per_day), borderColor: SLOTS[0], backgroundColor: SLOTS[0], borderWidth: 2, pointRadius: 2, pointHoverRadius: 5, tension: 0.25 }] },
-    options: { scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8, callback: function (v) { return longDate(this.getLabelForValue(v)); } } },
-      y: { beginAtZero: true, grid: { color: C.grid }, ticks: { callback: v => compact(v) } } },
-      plugins: { tooltip: { callbacks: { title: i => 'Week to ' + longDate(i[0].label), label: i => num(i.raw) + ' views a day' } } } },
-  });
-  document.getElementById('backSub').textContent = 'Older videos that gained the most views this year. ' + plural(bc.earning, 'back-catalogue video') + ' gained 1,000 or more.';
-  const el = document.getElementById('back');
-  if (!(bc.top || []).length) return empty(el);
-  el.innerHTML = bc.top.map(v => '<li><div>' + vlink(v, 64) + '<div class="sub">' + esc(v.lane) + ' · ' + v.date.slice(0, 4) + '</div></div>' +
-    '<div class="m"><span class="v">+' + compact(v.gained) + '</span><span class="s">' + compact(v.views) + ' total</span></div></li>').join('');
-})();
-
-// ── The archive's year ──
-(() => {
+  if (cv && cv.back_catalogue.top.length) {
+    const bc = cv.back_catalogue; show('backSec');
+    document.getElementById('backIntro').textContent = 'The older videos that gained the most views between ' + longDate(cv.from) + ', when our view history begins, and ' + longDate(cv.to) +
+      '. Videos from before ' + yr + ' brought in ' + Math.round(bc.gained / cv.gained * 100) + '% of the channel\'s ' + compact(cv.gained) + ' new views in that time.';
+    document.getElementById('back').innerHTML = bc.top.map(v => '<li><div>' + vlink(v, 80) + '<div class="sub">' + esc(v.lane) + ' · ' + v.date.slice(0, 4) + '</div></div>' +
+      '<div class="m"><span class="v">+' + compact(v.gained) + '</span><span class="s">' + compact(v.views) + ' total</span></div></li>').join('');
+  }
   const a = Y.archive || {};
-  document.getElementById('archiveIntro').textContent = 'The forum at dungeondive.quest holds a topic for every video, with a summary and a discussion question. ' +
-    (a.topics_now ? 'It now holds ' + plural(a.topics_now, 'topic') + (a.backlog_cleared ? ': every video with captions to summarise.' : '.') : '');
-  const stats = [
-    [num(a.posted), 'topics posted in ' + yr],
-    [num(a.transcripts), 'transcripts archived'],
-    [num(a.expeditions || 0), 'themed expeditions'],
-    [a.backlog_cleared ? longDate(a.backlog_cleared) : (a.pending ? num(a.pending) + ' left' : '—'), a.backlog_cleared ? 'back catalogue complete' : 'videos still to post'],
-  ];
-  document.getElementById('archiveStats').innerHTML = stats.map(([v, l]) => '<div class="stat"><div class="value">' + esc(v) + '</div><div class="label">' + esc(l) + '</div></div>').join('');
-  new Chart(document.getElementById('postedChart'), {
-    type: 'bar',
-    data: { labels: MONTHS, datasets: [{ data: a.posted_by_month || [], backgroundColor: C.gold, maxBarThickness: 44 }] },
-    options: { scales: { x: { grid: { display: false } }, y: { grid: { color: C.grid }, ticks: { precision: 0 } } },
-      plugins: { tooltip: { callbacks: { label: i => plural(i.raw, 'topic') + ' posted' } } } },
-  });
+  document.getElementById('archiveIntro').textContent = 'The forum now has a topic for ' + num(a.topics_now) + ' of Daniel\'s videos, each with a summary and a question to get people talking. ' +
+    num(a.posted) + ' of them were added in ' + yr + (a.backlog_cleared ? ', and the last of the back catalogue went up on ' + longDate(a.backlog_cleared) : '') + '.';
 })();
 </script>
 </body>

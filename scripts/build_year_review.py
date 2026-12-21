@@ -2,9 +2,13 @@
 """
 Build docs/year-in-review.html — one calendar year of The Dungeon Dive.
 
-Two stories side by side: the channel's year (what Daniel uploaded, what broke
-out, what he kept coming back to, how the back catalogue kept earning) and the
-archive's year (forum topics posted, the Keeper's themed expeditions).
+Written for the forum community rather than as a stats report: what Daniel
+ranked, loved and changed his mind about, what members did, and then the numbers.
+
+The numbers are computed here on every run. The stories (Top 10 changes, forum
+threads, debuts, small moments) are hand-written in year_review_notes.json, keyed
+by year; a year without notes simply hides those sections. Quotes there are
+verbatim from archive/transcripts/, and forum counts are a dated snapshot.
 
 Same rules as the other dashboards: public data only, and videos are compared
 by breakout ratio or by views at a fixed age, never by raw views alone — a
@@ -12,7 +16,7 @@ January upload has had eleven more months to collect views than a December one.
 
 Inputs: video_index.json, youtube_stats.json, transcript_analytics.json,
 video_classification.json, stats_history/, archive/transcripts/,
-series_queue.json.
+year_review_notes.json.
 
 Usage:
     python3 scripts/build_year_review.py [--year 2026] [--dashboard docs/year-in-review.html] [--dry-run]
@@ -30,7 +34,8 @@ import stats_history
 from build_showcase import LANE_GROUPS, FORMAT_GROUPS, is_content, load_transcripts, subject_key
 
 DATA_RE = re.compile(r"(// @year-data-begin\n).*?(\n// @year-data-end)", re.S)
-WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+LOVE_RE = re.compile(r"\bi love\b")
+MIN_TRANSCRIPTS = 20    # a year needs this many before its phrase rate is compared
 
 
 def lane_group(v):
@@ -74,9 +79,6 @@ def build_channel_views(videos, year):
     if len(dates) < 2:
         return None
     totals = [sum((stats_history.views_at(v["history"], d) or 0) for v in videos) for d in dates]
-    per_day = []
-    for (d0, t0), (d1, t1) in zip(zip(dates, totals), zip(dates[1:], totals[1:])):
-        per_day.append({"date": d1.isoformat(), "per_day": round((t1 - t0) / max(1, (d1 - d0).days))})
     # Back catalogue: everything published before the year, over the same span.
     first, last = dates[0], dates[-1]
     gains = []
@@ -94,12 +96,11 @@ def build_channel_views(videos, year):
         "start_total": totals[0],
         "end_total": totals[-1],
         "gained": totals[-1] - totals[0],
-        "per_day": per_day,
         "back_catalogue": {
             "gained": back_total,
             "videos": len(gains),
             "earning": sum(1 for g, _ in gains if g >= 1000),
-            "top": [dd.ref(v, gained=g, lane=dd.lane_label(v["cls"].get("lane"))) for g, v in gains[:10]],
+            "top": [dd.ref(v, gained=g, lane=dd.lane_label(v["cls"].get("lane"))) for g, v in gains[:8]],
         },
     }
 
@@ -128,21 +129,6 @@ def build_top(year_vs, n=10):
                    lane=dd.lane_label(v["cls"].get("lane"))) for v in stats[:n]]
 
 
-def build_breakouts(year_vs, exclude, n=6):
-    pool = sorted((v for v in year_vs if v.get("ratio") is not None and v["id"] not in exclude),
-                  key=lambda v: -v["ratio"])
-    return [dd.ref(v, lane=dd.lane_label(v["cls"].get("lane"))) for v in pool[:n] if v["ratio"] >= 1.5]
-
-
-def build_fast_starts(year_vs, n=6):
-    pool = sorted((v for v in year_vs if 7 in v["launch"]), key=lambda v: -v["launch"][7])
-    return {
-        "measured": len(pool),
-        "median_day7": int(dd.median([v["launch"][7] for v in pool])) if pool else None,
-        "items": [dd.ref(v, day7=v["launch"][7]) for v in pool[:n]],
-    }
-
-
 def build_months(year_vs):
     by = defaultdict(list)
     for v in year_vs:
@@ -168,22 +154,79 @@ def build_mix(year_vs, before_vs, groups, keyfn):
             for k, label, _ in groups]
 
 
-def build_subjects(videos, year, year_vs):
-    counts = Counter(subject_key(v) for v in year_vs if subject_key(v))
-    seen, new = set(), []
+def build_subjects(year_vs):
+    """Subjects with more than one video, grouped by franchise.
+
+    A franchise whose videos all cover one game is shown under that game's name:
+    readers know The Adventurer and Skyrim, not the line they belong to.
+    """
+    by = defaultdict(list)
+    for v in year_vs:
+        if subject_key(v):
+            by[subject_key(v)].append(v)
+    rows = []
+    for key, vs in by.items():
+        names = {v["cls"].get("subject") for v in vs}
+        name = names.pop() if len(names) == 1 else key
+        rows.append({"name": name or key, "count": len(vs)})
+    rows.sort(key=lambda r: -r["count"])
+    return {"top": [r for r in rows if r["count"] >= 2], "distinct": len(rows)}
+
+
+def build_videogames(videos, year):
+    counts = Counter(v["date"].year for v in videos if v["cls"].get("lane") == "videogame")
+    first = min(v["date"].year for v in videos)
+    return {"years": list(range(first, year + 1)),
+            "counts": [counts[y] for y in range(first, year + 1)],
+            "this": counts[year], "before": sum(n for y, n in counts.items() if y < year)}
+
+
+def build_love(videos, transcripts, year):
+    """How often Daniel says "I love", and whether this is his highest rate yet."""
+    rates, out = {}, None
+    by = defaultdict(list)
     for v in videos:
-        k = subject_key(v)
-        if not k or k in seen:
+        if v["id"] in transcripts and v["date"].year <= year:
+            by[v["date"].year].append(v)
+    for y, vs in by.items():
+        if len(vs) < MIN_TRANSCRIPTS:
             continue
-        seen.add(k)
-        if v["date"].year == year:
-            new.append(dd.ref(v, subject=k))
-    return {
-        "top": [{"name": k, "count": c} for k, c in counts.most_common(8) if c >= 2],
-        "distinct": len(counts),
-        "new_count": len(new),
-        "new": new,
-    }
+        n = sum(len(LOVE_RE.findall(transcripts[v["id"]])) for v in vs)
+        rates[y] = n / (sum(len(transcripts[v["id"]].split()) for v in vs) or 1)
+        if y == year and n:
+            out = {"count": n, "minutes": round(sum(v["duration"] for v in vs) / 60 / n, 1)}
+    if out:
+        out["record"] = len(rates) > 1 and rates[year] == max(rates.values())
+    return out
+
+
+def build_notes(notes, videos, year):
+    """Resolve the hand-written notes' video ids to full references."""
+    raw = notes.get(str(year))
+    if not raw:
+        return None
+    by_id = {v["id"]: v for v in videos}
+
+    def resolve(node):
+        if isinstance(node, list):
+            return [resolve(x) for x in node]
+        if not isinstance(node, dict):
+            return node
+        out = {}
+        for k, val in node.items():
+            if k in ("video", "source", "previous"):
+                if val not in by_id:
+                    raise SystemExit("ERROR: year_review_notes.json names unknown video {}".format(val))
+                val = dd.ref(by_id[val])
+            out[k] = resolve(val) if k not in ("video", "source", "previous") else val
+        return out
+
+    out = resolve(raw)
+    for lst in (out.get("top_lists") or {}).get("lists", []):
+        before = lst.pop("before")
+        lst["dropped"] = [{"name": g, "was": i} for i, g in enumerate(before, 1) if g not in lst["now"]]
+        lst["now"] = [{"name": g, "was": before.index(g) + 1 if g in before else None} for g in lst["now"]]
+    return out
 
 
 def build_series(year_vs):
@@ -199,7 +242,27 @@ def build_series(year_vs):
     return rows
 
 
-def build_records(year_vs):
+def relative_rate(videos, key):
+    """{video id: its rate / the median rate of the uploads around it}.
+
+    Like and comment rates drift over a year (the 2026 like rate more than halved
+    from late August), so a raw rate would only find the best month. The ten
+    uploads before and the ten after are taken separately and the higher median
+    is used: next to a sudden drop, one pooled median flatters whatever sits on
+    the edge.
+    """
+    pool = [v for v in videos if v[key] is not None and is_content(v)]
+    half = dd.NEIGHBOURS // 2
+    out = {}
+    for i, v in enumerate(pool):
+        sides = [pool[max(0, i - half):i], pool[i + 1:i + 1 + half]]
+        base = max((dd.median([p[key] for p in side]) for side in sides if len(side) >= half // 2), default=None)
+        if base:
+            out[v["id"]] = v[key] / base
+    return out
+
+
+def build_records(videos, year_vs):
     stats = [v for v in year_vs if v["has_stats"] and v["views"] > 0]
     rec, used = [], set()
 
@@ -211,15 +274,15 @@ def build_records(year_vs):
         used.add(v["id"])
         rec.append(dd.ref(v, label=label, value=value(v)))
 
-    # The most-watched video already has the spotlight.
-    if stats:
-        used.add(max(stats, key=lambda v: v["views"])["id"])
+    # Outright maximums come first, so no video is ever passed over for them.
     add("Most liked", stats, lambda v: v["likes"], lambda v: "{:,} likes".format(v["likes"]))
+    used.clear()
     add("Most commented", stats, lambda v: v["comments"], lambda v: "{:,} comments".format(v["comments"]))
-    add("Best loved", [v for v in stats if v["views"] >= 1000 and v["like_rate"] and is_content(v)],
-        lambda v: v["like_rate"], lambda v: "{:.1f}% of viewers liked it".format(v["like_rate"] * 100))
-    add("Most talked about", [v for v in stats if v["views"] >= 1000 and v["comment_rate"] and is_content(v)],
-        lambda v: v["comment_rate"], lambda v: "a comment for every {:.0f} views".format(1 / v["comment_rate"]))
+    likes, comments = relative_rate(videos, "like_rate"), relative_rate(videos, "comment_rate")
+    add("Best loved", [v for v in stats if v["views"] >= 1000 and v["id"] in likes],
+        lambda v: likes[v["id"]], lambda v: "liked {:.1f}× as often as nearby uploads".format(likes[v["id"]]))
+    add("Most talked about", [v for v in stats if v["views"] >= 1000 and v["id"] in comments],
+        lambda v: comments[v["id"]], lambda v: "{:.1f}× the comment rate of nearby uploads".format(comments[v["id"]]))
     add("Longest", stats, lambda v: v["duration"],
         lambda v: "{}h {:02d}m".format(v["duration"] // 3600, v["duration"] % 3600 // 60))
     add("Shortest", [v for v in stats if v["duration"] >= 60], lambda v: -v["duration"],
@@ -227,71 +290,55 @@ def build_records(year_vs):
     return rec
 
 
-def build_rhythm(year_vs, before_vs):
-    def share(vs):
-        c = Counter(v["date"].weekday() for v in vs)
-        n = len(vs) or 1
-        return [round(c[i] / n, 4) for i in range(7)], [c[i] for i in range(7)]
-    this, counts = share(year_vs)
-    before, _ = share(before_vs)
-    return {"days": WEEKDAYS, "counts": counts, "share": this, "before": before}
-
-
-def build_archive(index, queue, year, transcripts_dir):
+def build_archive(index, year, transcripts_dir):
     # imported_at for topics that predate this repo was backfilled to the
     # video's publish date, so it can't say how many topics existed on 1 Jan;
     # only stamps inside the year are used.
-    posted = Counter()
+    posted = 0
     pre_year_last = None
     for v in index.get("videos", []):
         t = v.get("imported_at")
         if not t:
             continue
         if t[:4] == str(year):
-            posted[int(t[5:7])] += 1
+            posted += 1
         if (v.get("published_at") or "")[:4] < str(year) and t[:4] == str(year):
             pre_year_last = max(pre_year_last or t, t)
     pending = sum(1 for v in index.get("videos", []) if v.get("status") == "pending")
-    expeditions = sum(1 for s in queue.get("completed_series", [])
-                      if (s.get("completed_date") or "").startswith(str(year)))
     transcripts = 0
     if os.path.isdir(transcripts_dir):
         transcripts = sum(1 for n in os.listdir(transcripts_dir) if n.endswith("_transcript.txt"))
     return {
-        "posted": sum(posted.values()),
-        "posted_by_month": [posted.get(m, 0) for m in range(1, 13)],
+        "posted": posted,
         "topics_now": sum(1 for v in index.get("videos", []) if v.get("discourse_topic_id")),
         "backlog_cleared": pre_year_last[:10] if pre_year_last and not pending else None,
         "pending": pending,
         "transcripts": transcripts,
-        "expeditions": expeditions,
     }
 
 
-def build(videos, today, year, transcripts, index, queue, transcripts_dir):
+def build(videos, today, year, transcripts, index, notes, transcripts_dir):
     year_vs = [v for v in videos if v["date"].year == year]
     prev_vs = [v for v in videos if v["date"].year == year - 1]
     before_vs = [v for v in videos if v["date"].year < year]
-    spotlight = build_spotlight(videos, year_vs)
-    top = build_top(year_vs)
     return {
         "year": year,
         "generated": today.isoformat(),
         "complete": today.year > year,
         "totals": build_totals(year_vs, prev_vs, transcripts),
         "channel_views": build_channel_views(videos, year),
-        "spotlight": spotlight,
-        "top": top,
-        "breakouts": build_breakouts(year_vs, {spotlight["id"]} if spotlight else set()),
-        "fast_starts": build_fast_starts(year_vs),
+        "spotlight": build_spotlight(videos, year_vs),
+        "top": build_top(year_vs),
         "months": build_months(year_vs),
         "lanes": build_mix(year_vs, before_vs, LANE_GROUPS, lane_group),
         "formats": build_mix(year_vs, before_vs, FORMAT_GROUPS, format_group),
-        "subjects": build_subjects(videos, year, year_vs),
+        "subjects": build_subjects(year_vs),
         "series": build_series(year_vs),
-        "records": build_records(year_vs),
-        "rhythm": build_rhythm(year_vs, before_vs),
-        "archive": build_archive(index, queue, year, transcripts_dir),
+        "records": build_records(videos, year_vs),
+        "videogames": build_videogames(videos, year),
+        "love": build_love(videos, transcripts, year),
+        "notes": build_notes(notes, videos, year),
+        "archive": build_archive(index, year, transcripts_dir),
     }
 
 
@@ -312,7 +359,7 @@ def main():
     p.add_argument("--classification", default="video_classification.json")
     p.add_argument("--history-dir", default=stats_history.HISTORY_DIR)
     p.add_argument("--transcripts-dir", default="archive/transcripts")
-    p.add_argument("--queue", default="series_queue.json")
+    p.add_argument("--notes", default="year_review_notes.json")
     p.add_argument("--dashboard", default="docs/year-in-review.html")
     p.add_argument("--dry-run", action="store_true")
     args = p.parse_args()
@@ -326,16 +373,16 @@ def main():
     year = args.year or (today.year if today.month == 12 else today.year - 1)
     transcripts = load_transcripts(args.transcripts_dir)
     index = dd.load_json(args.index) or {}
-    queue = dd.load_json(args.queue) or {}
-    data = build(videos, today, year, transcripts, index, queue, args.transcripts_dir)
+    notes = dd.load_json(args.notes) or {}
+    data = build(videos, today, year, transcripts, index, notes, args.transcripts_dir)
 
     t = data["totals"]["this"]
     print("Year in review {}: {} uploads, {:,} hours, {:,} views on them".format(
         year, t["uploads"], t["hours"], t["views"]))
     if data["spotlight"]:
         print("  video of the year: {} ({:,} views)".format(data["spotlight"]["title"], data["spotlight"]["views"]))
-    print("  {} new subjects, {} forum topics posted, {} Keeper expeditions".format(
-        data["subjects"]["new_count"], data["archive"]["posted"], data["archive"]["expeditions"]))
+    print("  {} forum topics posted, notes: {}".format(
+        data["archive"]["posted"], "yes" if data["notes"] else "none for this year"))
 
     with open(args.dashboard) as f:
         original = f.read()
