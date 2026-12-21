@@ -411,7 +411,7 @@ const show = id => { document.getElementById(id).hidden = false; };
   if (t) {
     const sec = document.getElementById('torchSec');
     if (t.image) sec.classList.add('has-art');
-    sec.innerHTML = (t.image ? '<img class="art" src="' + esc(t.image) + '" width="424" height="474" alt="The Dungeon Dive Golden Torch emblem">' : '') + '<div><h2>' + esc(t.title) + '</h2><p class="intro">' + esc(t.text) + '</p><div class="winners">' + t.winners.map(w => '<div class="winner"><div class="label">' + esc(w.label) + ', ' + longDate(w.video.date) +
+    sec.innerHTML = (t.image ? '<img class="art" src="' + esc(t.image) + '" width="800" height="906" alt="The Dungeon Dive Golden Torch emblem">' : '') + '<div><h2>' + esc(t.title) + '</h2><p class="intro">' + esc(t.text) + '</p><div class="winners">' + t.winners.map(w => '<div class="winner"><div class="label">' + esc(w.label) + ', ' + longDate(w.video.date) +
       '</div><h3>' + esc(w.name) + '</h3><p>' + esc(w.text) + '</p><div class="vid">' + vlink(w.video) + '</div></div>').join('') + '</div></div>';
     show('torchSec');
   }
