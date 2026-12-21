@@ -34,6 +34,7 @@ import stats_history
 from build_showcase import LANE_GROUPS, FORMAT_GROUPS, is_content, load_transcripts, subject_key
 
 DATA_RE = re.compile(r"(// @year-data-begin\n).*?(\n// @year-data-end)", re.S)
+VIDEO_STEP, HOUR_STEP, VIEW_STEP = 500, 250, 1000000    # round numbers worth celebrating
 LOVE_RE = re.compile(r"\bi love\b")
 MIN_TRANSCRIPTS = 20    # a year needs this many before its phrase rate is compared
 
@@ -96,12 +97,46 @@ def build_channel_views(videos, year):
         "start_total": totals[0],
         "end_total": totals[-1],
         "gained": totals[-1] - totals[0],
+        "series": [{"date": d.isoformat(), "views": t} for d, t in zip(dates, totals)],
         "back_catalogue": {
             "gained": back_total,
             "videos": len(gains),
             "earning": sum(1 for g, _ in gains if g >= 1000),
             "top": [dd.ref(v, gained=g, lane=dd.lane_label(v["cls"].get("lane"))) for g, v in gains[:8]],
         },
+    }
+
+
+def build_celebration(videos, transcripts, year, channel_views, archive):
+    """The whole channel's totals, and the round numbers it passed this year."""
+    vs = [v for v in videos if v["date"].year <= year]
+    marks = []
+    hours = 0
+    for n, v in enumerate(vs, 1):
+        before, hours = hours, hours + v["duration"] / 3600
+        if v["date"].year != year:
+            continue
+        if n % VIDEO_STEP == 0:
+            marks.append({"date": v["date"].isoformat(), "what": "{:,} videos".format(n), "video": dd.ref(v)})
+        if int(before // HOUR_STEP) != int(hours // HOUR_STEP):
+            marks.append({"date": v["date"].isoformat(), "what": "{:,} hours of video".format(int(hours // HOUR_STEP) * HOUR_STEP),
+                          "video": dd.ref(v)})
+    # Totals are only complete on full-snapshot dates, about a week apart.
+    series = channel_views["series"] if channel_views else []
+    for a, b in zip(series, series[1:]):
+        if a["views"] // VIEW_STEP != b["views"] // VIEW_STEP:
+            marks.append({"date": b["date"], "by": True,
+                          "what": "{} million views".format(b["views"] // VIEW_STEP * VIEW_STEP // 1000000)})
+    if archive["backlog_cleared"]:
+        marks.append({"date": archive["backlog_cleared"], "what": "The whole archive on the forum", "archive": True})
+    marks.sort(key=lambda m: m["date"])
+    return {
+        "videos": len(vs),
+        "since": vs[0]["date"].year,
+        "hours": round(hours),
+        "views": sum(v["views"] for v in vs),
+        "words": sum(len(transcripts[v["id"]].split()) for v in vs if v["id"] in transcripts),
+        "milestones": marks,
     }
 
 
@@ -321,12 +356,15 @@ def build(videos, today, year, transcripts, index, notes, transcripts_dir):
     year_vs = [v for v in videos if v["date"].year == year]
     prev_vs = [v for v in videos if v["date"].year == year - 1]
     before_vs = [v for v in videos if v["date"].year < year]
+    channel_views = build_channel_views(videos, year)
+    archive = build_archive(index, year, transcripts_dir)
     return {
         "year": year,
         "generated": today.isoformat(),
         "complete": today.year > year,
         "totals": build_totals(year_vs, prev_vs, transcripts),
-        "channel_views": build_channel_views(videos, year),
+        "channel_views": channel_views,
+        "celebration": build_celebration(videos, transcripts, year, channel_views, archive),
         "spotlight": build_spotlight(videos, year_vs),
         "top": build_top(year_vs),
         "months": build_months(year_vs),
@@ -338,7 +376,7 @@ def build(videos, today, year, transcripts, index, notes, transcripts_dir):
         "videogames": build_videogames(videos, year),
         "love": build_love(videos, transcripts, year),
         "notes": build_notes(notes, videos, year),
-        "archive": build_archive(index, year, transcripts_dir),
+        "archive": archive,
     }
 
 
