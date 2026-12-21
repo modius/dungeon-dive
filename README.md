@@ -136,6 +136,7 @@ dungeon-dive/
 │   ├── index.html            Archive overview dashboard
 │   ├── health.html           System health dashboard
 │   ├── content.html          Content analytics dashboard
+│   ├── year-in-review.html   Year in review
 │   └── insights.html         Channel insights dashboard
 ├── scripts/
 │   ├── fetch_channel_videos.py    Fetch video index from YouTube
