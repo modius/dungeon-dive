@@ -77,13 +77,6 @@
       ]
     },
     "community": {
-      "story": {
-        "title": "A forum post became a review",
-        "video": "0YGtt91BGSw",
-        "post": "https://dungeondive.quest/t/119/987",
-        "text": "On 23 November a forum member shared their first game of Adamastor in “What's on your table?”. Daniel picked up a copy, and his review went up on 20 December.",
-        "quote": "I saw someone post about this game on the Dungeon Dive forums"
-      },
       "as_of": "2026-12-22",
       "topics": [
         {
@@ -157,11 +150,6 @@
     ],
     "moments": [
       {
-        "title": "The first Golden Torch",
-        "video": "WYGsRorORyI",
-        "text": "Daniel launched the Dungeon Dive Golden Torch Award in January. Vantage won the first one."
-      },
-      {
         "title": "Was he wrong?",
         "video": "Kh_0ICA5cfg",
         "text": "In May he went back to check whether Vantage really was a masterpiece. The answer to “was I wrong?” was “a resounding no.”"
@@ -172,15 +160,41 @@
         "text": "On Crimson Desert: “this is like a game that I did not like at all and I bought it twice.”"
       },
       {
-        "title": "Video number 1,000",
-        "video": "dA0DwmLmQ9s",
-        "text": "The channel's 1,000th video arrived on 25 February: a return to Mini Rogue."
-      },
-      {
         "title": "The Halloween greeting",
         "video": "d-624iToYr4",
         "text": "“Hey ghouls and boils, welcome back to the Dungeon Dive.”"
+      },
+      {
+        "title": "The cliffhanger",
+        "video": "aetKUNqLVbE",
+        "text": "Dark Souls part 13 ended on 12 October with a promise: “I will surprise you all with what we're going to do at the beginning of the next episode.”"
+      },
+      {
+        "title": "A forum post became a review",
+        "video": "0YGtt91BGSw",
+        "link": "https://dungeondive.quest/t/119/987",
+        "link_text": "Read the post that started it",
+        "text": "A forum member shared their first game of Adamastor in November. Daniel picked up a copy, and reviewed it in December."
       }
-    ]
+    ],
+    "golden_torch": {
+      "title": "The Dungeon Dive Golden Torch",
+      "text": "This was the year Daniel started giving out an award of his own. The Golden Torch goes to games he calls “just shining examples in the hobby.” Two games hold one so far.",
+      "winners": [
+        {
+          "name": "Vantage",
+          "video": "WYGsRorORyI",
+          "label": "The first Golden Torch",
+          "text": "Also his game of the year for 2025: “There is so much to see. There is so much to do and so much of it is so good.”"
+        },
+        {
+          "name": "The Restless",
+          "video": "Ati51CQqpKY",
+          "label": "The second",
+          "text": "Given for how it feels to play: “The writing is extraordinary. Some of the best writing I've ever read in a tabletop game.”"
+        }
+      ],
+      "image": "images/golden-torch.png"
+    }
   }
 }
