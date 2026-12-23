@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-24 — Priority drop: imported 1 video (Top 10 Games of 2026)
+
+- Pre-flight: synced `origin/main`. Configuration passed and all 15 transcript fetches were available. Both integrity checks found zero errors and repeated the existing dashboard stats parser warning.
+- The channel scan found one new upload, `48Lf2FwraW0`, *Top 10 (My Favorite) Games of 2026*. The transcript fetched successfully and the 208-word summary passed validation.
+- Published [topic 2416](https://dungeondive.quest/t/2416), backdated to **2026-12-23T17:00:33Z**. Rate manifest: `archive/posts/post_results_20261223_231053.json`.
+- Posted the Keeper alert [Ten Places at the Table](https://dungeondive.quest/t/dungeon-dive-video-archive-update/1170/193), linking earlier coverage of *LA-1*, *Camp Grizzly*, and *Tomb Raider: The Crypt of Chronos*.
+- Rebuilt both archive dashboards and validated all five dashboard pages. The archive holds **1,085 transcripts and 1,085 posts**, with zero videos pending and an empty planned queue.
+
 ## 2026-12-21 — Priority drop: imported 1 video (Adamastor)
 
 - Pre-flight: synced the nightly refresh from `origin/main`. Configuration passed and all 15 transcript fetches were available. Both integrity checks found zero errors and repeated the existing dashboard stats parser warning.
